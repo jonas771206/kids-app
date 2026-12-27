@@ -122,7 +122,7 @@ test('leaving a word stops a part that is waiting to be said', async ({ page, si
   await page.mouse.move(x[3], y);
   await arrive(page, 3);
   await page.mouse.up();
-  await press(page, 'All words');
+  await press(page, 'Home');
   await page.waitForTimeout(1200);
   expect(await heard(page)).not.toContain('words/bug.mp3');
 });
