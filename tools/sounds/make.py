@@ -30,17 +30,19 @@ LEAD = 0.395  # Kokoro's silence before a word, in seconds
 VOWEL = 0.24
 # "hu" drifts towards "ee" sooner. In the others the first sound is as loud as the vowel, so it counts too.
 VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, mo=0.35, no=0.35, mu=0.35, nu=0.35, ne=0.35, ra=0.33, li=0.33, ri=0.33, wi=0.33, zi=0.33,
-                 ru=0.33, le=0.33, we=0.33, ve=0.33)
+                 ru=0.33, le=0.33, we=0.33, ve=0.33, me=0.35, la=0.33, lo=0.33, ro=0.33, wa=0.33, za=0.33, ya=0.33, ye=0.33, yu=0.33)
 BREATHY = "cfhkpst"
 # On its own, this voice says short "i" so close to short "e" that "sit" is heard as "set",
 # and short "o" so close to short "u" that "cot" is heard as "cut". "u" and "e" need a little too. Lowering the vowel's main
 # tones fixes it: by how much, fully below which tone (Hz), and not at all 800 Hz above that.
 CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700), u=(0.12, 1000), e=(0.12, 1000))
+CLEARER_FOR = dict(hut=0.2, met=0.2, sob=0.3, tin=0.4)  # words that need more of it
 END = 1.0  # where a whole word ends, in seconds
-END_FOR = dict(tub=0.86)  # its last puff was heard as "tub it"
-START_FOR = dict(hop=0.425, he=LEAD, hen=LEAD, le=0.435, leg=0.435)  # where first_sound() below gets it wrong
-SPEED_FOR = dict(pen=0.85)
-MORE_BREATH = dict(hop=(0.09, 1.8))  # its "h" was too faint: how long to breathe first, in seconds, and how loudly
+END_FOR = dict(tub=0.86, hub=0.78, kit=0.92)  # their last puff was heard as "tub it", "hubby" and "kits"
+START_FOR = dict(hop=0.425, he=LEAD, hen=LEAD, le=0.435, leg=0.435,
+                 hid=0.425, hog=0.425, hum=0.47, la=0.455, lap=0.455, led=0.435, lo=0.435, lot=0.435)  # where first_sound() below gets it wrong
+SPEED_FOR = dict(pen=0.85, bit=0.85, cub=0.85, hum=0.95, kit=0.82)
+MORE_BREATH = {word: (0.09, 1.8) for word in "hop hog hum fit".split()}  # their first sound was too faint: how long to breathe first, in seconds, and how loudly
 BEST_P = "top"  # every word ending in "p" gets the "p" of this one, so that they all match
 
 
@@ -55,6 +57,7 @@ LETTERS = dict(
     o=("hold", "pˈɑt", 0.78, 0.83, 0.45, 0.02, 0.14, 0.85),
     l=("hold", "lllˈɪp", 0.76, 0.85, 0.45, 0.04, 0.12, 0.85),
     w=("hold", "wwwˈɪɡ", 0.63, 0.69, 0.35, 0.04, 0.12, 0.85),
+    y=("hold", "jjjˈæk", 0.78, 0.86, 0.30, 0.04, 0.12, 0.85),
     z=("hold", "zzzˈɪp", 0.90, 0.97, 0.45, 0.04, 0.12, 0.7),
     f=("breath", "fffˈæn", 0.92, 0.99, 0.40, 0.05, 0.14, 0.45),
     m=("hold", "mmmˈæp", 0.69, 0.87, 0.45, 0.04, 0.12, 0.85),
@@ -206,7 +209,8 @@ def spoken(kokoro, kind, name):
     start = int(first_sound(x, name) * RATE)
     for vowel in CLEARER:
         if vowel in name:
-            x = clear_vowel(x, *CLEARER[vowel])
+            amount, below = CLEARER[vowel]
+            x = clear_vowel(x, CLEARER_FOR.get(name, amount), below)
     if kind == "stops":
         end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
         return fade(x[start:end], 0.004, 0.09)
