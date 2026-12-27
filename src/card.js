@@ -1,0 +1,131 @@
+// One word: its picture, a button for each letter and dot, and the arrow to slide along.
+import { el, icon, switchButton } from './dom.js';
+import { createSlide } from './slide.js';
+import { joinedSound, letterSound } from './words.js';
+
+const REACHED_AT = 0.4; // how far into a letter the finger counts as having reached it
+
+export function showCard(root, { word, position, total, pictures, ground, speaker, onNext, onBack, onHome, onPictures, onSlideComplete = () => {}, onLetter = () => {} }) {
+  let finger = null; // the one pointer that drives the slide
+  let box = null;    // where the arrow and letters are, measured when a slide starts
+  let lit = 0;
+
+  // Answers as the finger lands. The very first touch has to wait for the click, because iPads only allow sound then.
+  function onTap(node, act) {
+    let handled = false;
+    node.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      handled = finger !== null || speaker.ready();
+      if (finger === null && handled) act();
+    });
+    node.addEventListener('click', e => {
+      if (!(handled && e.detail)) act(); // no detail means a keyboard
+      handled = false;
+    });
+    return node;
+  }
+
+  const letters = word.parts.map((part, i) =>
+    onTap(el('button', { class: 'letter', 'aria-label': `Sound of ${part.text}` }, part.text, el('span', { class: 'dot' })), () => {
+      slide.reset();
+      place(0);
+      light(letters[i]);
+      speaker.play(letterSound(part));
+      onLetter(i);
+    }));
+
+  function light(letter) {
+    clearTimeout(lit);
+    for (const l of letters) l.classList.toggle('lit', l === letter);
+    if (letter) lit = setTimeout(light, 600);
+  }
+
+  const knob = el('span', { class: 'knob' });
+  const fill = el('i', { class: 'fill' });
+  const arrow = el('div', { class: 'arrow', role: 'slider', tabindex: 0, 'aria-label': 'Slide to hear the word', 'aria-valuemin': 0, 'aria-valuemax': word.parts.length },
+    el('i'), fill, icon('next'), knob);
+  const place = x => { knob.style.left = fill.style.width = `${x}px`; };
+
+  const slide = createSlide({
+    count: word.parts.length,
+    playLetter: i => speaker.play(letterSound(word.parts[i])),
+    playStop: n => speaker.play(joinedSound(word, n)),
+    stop: speaker.stop,
+    onChange(reach) {
+      letters.forEach((l, i) => l.classList.toggle('reached', i < reach));
+      arrow.setAttribute('aria-valuenow', reach);
+      arrow.setAttribute('aria-valuetext', word.parts.slice(0, reach).map(p => p.text).join('') || 'start');
+    },
+    onComplete: onSlideComplete,
+  });
+
+  function measure() {
+    const { left, width } = arrow.getBoundingClientRect();
+    box = { left, width, marks: letters.map(l => { const r = l.getBoundingClientRect(); return r.left + r.width * REACHED_AT - left; }) };
+  }
+  function follow(e, move) {
+    const x = Math.max(0, Math.min(box.width, e.clientX - box.left));
+    place(x);
+    move(box.marks.filter(mark => x >= mark).length);
+  }
+
+  arrow.addEventListener('pointerdown', e => {
+    if (e.button || finger !== null) return;
+    e.preventDefault();
+    finger = e.pointerId;
+    try { arrow.setPointerCapture(finger); } catch { /* the finger has already gone */ }
+    light(null);
+    measure();
+    follow(e, slide.down);
+  });
+  arrow.addEventListener('pointermove', e => { if (e.pointerId === finger) follow(e, slide.move); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    arrow.addEventListener(type, e => {
+      if (e.pointerId !== finger) return;
+      if (type === 'pointerup') follow(e, slide.move); // a quick finger can lift further on than its last move
+      finger = null;
+      slide.up();
+    });
+  }
+  arrow.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || finger !== null) return;
+    e.preventDefault();
+    measure();
+    const n = Math.max(0, Math.min(word.parts.length, Number(arrow.getAttribute('aria-valuenow')) + step));
+    place(n === 0 ? 0 : n === word.parts.length ? box.width : box.marks[n - 1]);
+    slide.move(n);
+  });
+
+  const reset = () => { finger = null; slide.reset(); place(0); };
+  slide.reset();
+  addEventListener('resize', reset);
+
+  const showPicture = pictures && word.picture;
+  const picture = showPicture && onTap(el('button', { class: 'picture', 'aria-label': 'Hear the word' }, el('img', { src: `./pictures/${word.picture}`, alt: '', draggable: 'false' })), () => {
+    reset();
+    speaker.play(joinedSound(word, word.parts.length));
+  });
+
+  const card = el('section', { class: `card ${showPicture ? '' : 'plain'}`, style: `--ground:${ground}; --letters:${Math.max(3, word.word.length)}` },
+    picture || null,
+    el('div', { class: 'page' },
+      el('div', { class: 'top' },
+        el('button', { class: 'round', 'aria-label': 'All words', onclick: onHome }, icon('home')),
+        switchButton('Pictures', 'picture', pictures, onPictures)),
+      el('div', { class: 'middle' }, el('div', { class: 'word', 'data-word': word.word }, ...letters), arrow),
+      el('nav', {},
+        el('button', { class: 'round', 'aria-label': 'Word before', disabled: position === 0, onclick: onBack }, icon('back')),
+        el('div', { class: 'place', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => el('i', { class: i === position ? 'here' : null }))),
+        el('button', { class: 'round', 'aria-label': 'Next word', onclick: onNext }, icon('next')))));
+  root.replaceChildren(card);
+
+  return {
+    destroy() {
+      removeEventListener('resize', reset);
+      clearTimeout(lit);
+      reset();
+      card.remove();
+    },
+  };
+}
