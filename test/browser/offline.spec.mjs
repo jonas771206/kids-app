@@ -133,3 +133,48 @@ test('has what the Home Screen needs', async ({ page, host }) => {
   const icon = await page.evaluate(async () => (await fetch(document.querySelector('link[rel=apple-touch-icon]').href)).headers.get('content-type'));
   expect(icon).toBe('image/png');
 });
+
+// Every word on the list, one test for each set. The screen's shape makes no difference here, so once is enough.
+// What should be heard is worked out here from the list, not with the app's own rules, so that a wrong rule shows.
+const words = (await readFile(path.join(root, 'data/words.csv'), 'utf8')).trim().split('\n').slice(1).map(row => {
+  const [word, set, dots] = row.split(',');
+  const letters = dots.split('-').map(dot => `letters/${dot.split('=').at(-1)}.mp3`);
+  return { word, set, letters, start: `stops/${word.slice(0, 2)}.mp3`, whole: `words/${word}.mp3` };
+});
+const sets = JSON.parse(await readFile(path.join(root, 'data/sets.json'), 'utf8'));
+
+test.describe('without internet', () => {
+  test.describe.configure({ mode: 'parallel' });
+  for (const [at, { id }] of sets.entries()) {
+    test(`every word in ${id} says its own sounds`, async ({ page, host, viewport }) => {
+      test.skip(viewport.width < viewport.height, 'checked in landscape');
+      test.setTimeout(90_000);
+      const mine = words.filter(w => w.set === id);
+      await page.goto(host.url);
+      await expect(page.getByText(READY)).toBeVisible();
+      await host.turnOff();
+      await page.goto(host.url);
+      await page.locator('.tile').nth(at).click();
+      for (const { word, letters, start, whole } of mine) {
+        await expect(page.locator('.word')).toHaveAttribute('data-word', word);
+        await heard(page);
+        for (const [i, sound] of letters.entries()) {
+          await page.locator('.letter').nth(i).click();
+          await expect.poll(() => heard(page)).toContain(sound);
+        }
+        for (const [stop, joined] of [[2, start], [3, whole]]) {
+          const { x, y } = await arrow(page);
+          await page.mouse.move(x[0], y);
+          await heard(page);
+          await page.mouse.down();
+          await page.mouse.move(x[stop], y);
+          await arrive(page, stop);
+          await page.mouse.up();
+          await expectHeard(page, [...letters.slice(0, stop), joined].join(' '));
+        }
+        await press(page, 'Next word');
+      }
+      await expect(page.locator('.prize')).toHaveCount(mine.length);
+    });
+  }
+});
