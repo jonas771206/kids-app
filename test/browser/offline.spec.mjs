@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../../scripts/build.mjs';
 import { serve } from '../../scripts/serve.mjs';
-import { arrive, arrow, expectHeard, heard, openWord, root, tapLetters } from './app.mjs';
+import { arrive, arrow, expectHeard, heard, openWord, root, tapLetters, press } from './app.mjs';
 
 const READY = 'Ready without internet';
 
@@ -121,7 +121,7 @@ test('asks nothing of any other address', async ({ page, host }) => {
   const outside = [];
   page.context().on('request', r => { if (!r.url().startsWith(host.url)) outside.push(r.url()); });
   await openWord(page, host.url, 'bug');
-  await page.getByRole('button', { name: 'All words' }).click();
+  await press(page, 'All words');
   await expect(page.getByText(READY)).toBeVisible();
   expect(outside).toEqual([]);
 });
