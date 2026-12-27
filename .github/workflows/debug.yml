@@ -13,4 +13,4 @@ jobs:
       - run: npx playwright install --with-deps webkit
       - if: matrix.kind == 'no-cache'
         run: python3 debug/fix.py
-      - run: npx playwright test offline.spec.mjs -g "an update waits" --project="webkit landscape" --repeat-each=4 --workers=2
+      - run: npx playwright test offline.spec.mjs -g "an update waits" --project="webkit landscape" --repeat-each=6 --workers=3
