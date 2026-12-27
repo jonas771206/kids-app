@@ -203,5 +203,5 @@ if __name__ == "__main__":
     if kind not in ("letters", "stops", "words", "voice"):
         sys.exit("Say what to make: letters, stops, words or voice")
     kokoro = Kokoro(os.path.join(WORK, "kokoro-v1.0.onnx"), os.path.join(WORK, "voices-v1.0.bin"))
-    for name in names or LINES:
+    for name in names or (LINES if kind == "voice" else sys.exit(f"Say which {kind} to make")):
         make(kokoro, kind, name)

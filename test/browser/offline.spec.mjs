@@ -157,11 +157,13 @@ test.describe('without internet', () => {
       await page.locator('.tile').nth(at).click();
       for (const { word, letters, start, whole } of mine) {
         await expect(page.locator('.word')).toHaveAttribute('data-word', word);
-        await heard(page);
         for (const [i, sound] of letters.entries()) {
+          await heard(page);
           await page.locator('.letter').nth(i).click();
-          await expect.poll(() => heard(page)).toContain(sound);
+          await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain(sound);
         }
+        // The first word of a set also says "Now slide", which must be over before the slide is listened to.
+        if (word === mine[0].word) await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain('voice/slide.mp3');
         for (const [stop, joined] of [[2, start], [3, whole]]) {
           const { x, y } = await arrow(page);
           await page.mouse.move(x[0], y);
