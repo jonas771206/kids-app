@@ -133,7 +133,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   addEventListener('resize', reset);
 
   const showPicture = pictures && word.picture;
-  // The picture waits, hidden, until the word is built.
+  // Touching the picture says the word, but only once the child has built it.
   const picture = showPicture && onTap(el('button', { class: 'picture', disabled: true, 'aria-label': 'Hear the word' }, el('img', { src: `./pictures/${word.picture}`, alt: '', draggable: 'false' })), () => {
     reset();
     speaker.play(joinedSound(word, word.parts.length));
@@ -145,7 +145,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
     picture || null,
     el('div', { class: 'page' },
       el('div', { class: 'top' },
-        el('button', { class: 'round', 'aria-label': 'All words', onclick: onHome }, icon('home'))),
+        el('button', { class: 'round', 'aria-label': 'Home', onclick: onHome }, icon('home'))),
       el('div', { class: 'middle' }, el('div', { class: 'word', 'data-word': word.word }, ...letters), arrow),
       el('nav', {},
         el('button', { class: 'round', 'aria-label': 'Word before', disabled: position === 0, onclick: onBack }, icon('back')),
@@ -160,7 +160,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
       const node = { arrow: knob, next }[target] ?? letters[Number(target.slice(3))].querySelector('.dot');
       node.classList.add('glow');
     },
-    revealPicture() { if (picture) picture.disabled = false; },
+    wakePicture() { if (picture) picture.disabled = false; },
     destroy() {
       removeEventListener('resize', reset);
       clearTimeout(lit);

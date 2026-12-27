@@ -1,4 +1,4 @@
-// The first page: one large tile for each set of words.
+// The first page: one large button that starts a round of words.
 import { el, icon, switchButton } from './dom.js';
 
 // For the adult: whether the app will open without internet.
@@ -8,13 +8,9 @@ export const SAVING = {
   failed: 'Not saved yet. Connect to the internet and open again.',
 };
 
-export function showHome(root, { sets, settings, saving, onPick, onSetting }) {
-  const tiles = sets.map(set =>
-    el('button', { class: 'tile', 'aria-label': set.n ? `${set.label} ${set.n}` : set.label, 'aria-current': set.id === settings.lastSet && 'true', onclick: () => onPick(set.id) },
-      set.icon ? icon(set.icon) : el('b', {}, set.label),
-      set.n ? el('span', {}, String(set.n)) : null));
+export function showHome(root, { settings, saving, onStart, onSetting }) {
   root.replaceChildren(el('section', { class: 'home' },
-    el('div', { class: 'tiles' }, ...tiles),
+    el('button', { class: 'start', 'aria-label': 'Start', onclick: onStart }, icon('start')),
     el('div', { class: 'settings' },
       el('p', { class: 'saving', role: 'status' }, SAVING[saving]),
       switchButton('Pictures', 'picture', settings.pictures, on => onSetting('pictures', on)))));

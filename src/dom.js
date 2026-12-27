@@ -13,9 +13,9 @@ const SHAPES = {
   back: '<path d="M27 9 14 22l13 13"/>',
   next: '<path d="m17 9 13 13-13 13"/>',
   home: '<path d="M7 22 22 8l15 14M12 19v17h20V19"/>',
+  start: '<path fill="currentColor" d="M15 10v24l20-12z"/>',
   again: '<path d="M35 14a15 15 0 1 0 2 8M36 5v10H26"/>',
   picture: '<rect x="5" y="8" width="34" height="28" rx="5"/><circle cx="15" cy="17" r="2.5"/><path d="m8 33 10-10 6 6 5-5 8 8"/>',
-  apple: '<path fill="#e23d2f" d="M22 14c-4-4-14-3-14 8 0 9 6 16 10 16 2 0 2-1 4-1s2 1 4 1c4 0 10-7 10-16 0-11-10-12-14-8z"/><path d="M22 14c0-5 1-7 4-9"/><path fill="#4fae4a" d="M26 9c3-4 7-4 9-3-1 4-5 6-9 3z"/>',
 };
 
 export function icon(name) {

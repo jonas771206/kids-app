@@ -40,9 +40,13 @@ export const withoutPicture = (page, word) => page.route('**/words.json', async 
 // Presses a button from the keyboard, which does not have to wait until a new page has settled.
 export const press = (page, name) => page.getByRole('button', { name }).press('Enter');
 
+// Takes the chance out of picking: words come in the order of the list, so the first six are the teacher's words.
+export const inOrder = page => page.addInitScript(() => { Math.random = () => 0.999999; });
+
 export async function openWord(page, site, word) {
+  await inOrder(page);
   await page.goto(site);
-  await page.getByRole('button', { name: "Teacher's words" }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
   while (await page.locator('.word').getAttribute('data-word') !== word) await press(page, 'Next word');
   await heard(page);
 }

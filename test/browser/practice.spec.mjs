@@ -1,10 +1,11 @@
-import { test, expect, heard, expectHeard, arrow, arrive, press, withoutPicture } from './app.mjs';
+import { test, expect, heard, expectHeard, arrow, arrive, press, withoutPicture, inOrder } from './app.mjs';
 
 // Opens the teacher's words.
 async function start(page, site, { pictures = true } = {}) {
   await page.addInitScript(s => localStorage.setItem('settings', s), JSON.stringify({ pictures }));
+  await inOrder(page);
   await page.goto(site);
-  await page.getByRole('button', { name: "Teacher's words" }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
 }
 const next = page => press(page, 'Next word');
 const glowing = page => page.locator('.glow');
@@ -38,17 +39,18 @@ test('the first word: dots, arrow, then the next button, with the voice', async 
   expect(await heard(page)).toMatch(/words\/red\.mp3$/);
 });
 
-test('the picture stays hidden until the word is built, and nothing moves when it appears', async ({ page, site }) => {
+test('the picture shows from the start, but says the word only once it is built', async ({ page, site }) => {
   await start(page, site);
   await next(page); // bed
   await expect(page.locator('.word')).toHaveAttribute('data-word', 'bed');
   await heard(page);
   const picture = page.locator('.picture');
-  await expect(picture.locator('img')).toBeHidden();
+  await expect(picture.locator('img')).toBeVisible();
+  await expect(picture.locator('img')).toHaveCSS('opacity', '1');
   const panel = await page.locator('.card').boundingBox();
   await page.mouse.click(panel.x + 100, panel.y + 100);
   await page.waitForTimeout(300);
-  expect(await heard(page)).toBe(''); // touching the empty side gives nothing away
+  expect(await heard(page)).toBe(''); // touching it early gives nothing away
   await expect(page.getByRole('switch')).toHaveCount(0);
   const before = await page.locator('.word').boundingBox();
   for (const i of [0, 1, 2]) await tap(page, i);
@@ -82,7 +84,7 @@ test('the reminder comes after 8 quiet seconds, and is not heard once the word i
   await expectHeard(page, 'voice/tap.mp3');
   await heard(page);
   await next(page);
-  await press(page, 'All words');
+  await press(page, 'Home');
   await page.clock.runFor(20000);
   await page.waitForTimeout(300);
   expect(await heard(page)).toBe('');
@@ -147,15 +149,15 @@ test('the reminder still comes when a slide or a turn of the iPad cut the last l
   await expectHeard(page, 'voice/tap.mp3');
 });
 
-test('from the ending, the set can be done again, or left', async ({ page, site }) => {
+test('from the ending, six other words can be done, or the practice left', async ({ page, site }) => {
   await start(page, site);
   await toTheEnd(page);
-  await press(page, 'Again');
-  await expect(page.locator('.word')).toHaveAttribute('data-word', 'red');
+  await press(page, 'More words');
+  await expect(page.locator('.word')).toHaveAttribute('data-word', 'sad');
   await expectHeard(page, 'voice/tap.mp3');
   await toTheEnd(page);
-  await press(page, 'All words');
-  await expect(page.locator('.tile').first()).toBeVisible();
+  await press(page, 'Home');
+  await expect(page.locator('.start')).toBeVisible();
 });
 
 test('with reduced motion the glow is a steady ring', async ({ page, site }) => {

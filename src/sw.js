@@ -25,6 +25,11 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const file = e.request.mode === 'navigate' ? 'index.html' : e.request;
-    return (await cache.match(file, { ignoreSearch: true })) ?? fetch(e.request);
+    const saved = await cache.match(file, { ignoreSearch: true });
+    if (!saved) return fetch(e.request);
+    // The website lets files be reused for a while. Safari would then mix files from before and after an update.
+    const headers = new Headers(saved.headers);
+    headers.set('cache-control', 'no-cache');
+    return new Response(saved.body, { status: saved.status, statusText: saved.statusText, headers });
   })());
 });

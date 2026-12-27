@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../../scripts/build.mjs';
 import { serve } from '../../scripts/serve.mjs';
-import { arrive, arrow, expectHeard, heard, openWord, root, tapLetters, press } from './app.mjs';
+import { arrive, arrow, expectHeard, heard, inOrder, openWord, root, tapLetters, press } from './app.mjs';
 
 const READY = 'Ready without internet';
 
@@ -19,12 +19,12 @@ const test = base.extend({
     await use({
       url, dir,
       turnOff: () => { off = true; server.closeAllConnections(); return new Promise(r => server.close(r)); },
-      // Publishes a new version whose first set has another name.
+      // Publishes a new version whose start button has another name.
       async update() {
         const project = path.join(temp, 'project');
         for (const folder of ['src', 'data', 'assets']) await cp(path.join(root, folder), path.join(project, folder), { recursive: true });
-        const sets = path.join(project, 'data/sets.json');
-        await writeFile(sets, (await readFile(sets, 'utf8')).replace("Teacher's words", 'New words'));
+        const home = path.join(project, 'src/home.js');
+        await writeFile(home, (await readFile(home, 'utf8')).replace("'Start'", "'New start'"));
         await build({ root: project, out: path.join(temp, 'v2'), draft: true });
         server.dir = path.join(temp, 'v2');
       },
@@ -86,17 +86,26 @@ test('an update waits until the app is opened again', async ({ page, host }) => 
   await page.waitForTimeout(500);
   await expect(page.locator('.word')).toHaveAttribute('data-word', 'bug'); // still playing, undisturbed
   await page.goto(host.url);
-  await expect(page.getByRole('button', { name: 'New words' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New start' })).toBeVisible();
 });
 
-test('coming back to the tiles from another app also brings in an update', async ({ page, host }) => {
+// Safari otherwise keeps using a file it already has in memory, and mixes the old version with the new one.
+test('saved files are always asked for again, never reused from memory', async ({ page, host }) => {
+  await page.goto(host.url);
+  await expect(page.getByText(READY)).toBeVisible();
+  await page.goto(host.url);
+  const rule = file => page.evaluate(async file => (await fetch(file, { cache: 'no-store' })).headers.get('cache-control'), file);
+  for (const file of ['./index.html', './home.js', './words.json', './app.css']) expect(await rule(file)).toBe('no-cache');
+});
+
+test('coming back to the first page from another app also brings in an update', async ({ page, host }) => {
   await page.goto(host.url);
   await expect(page.getByText(READY)).toBeVisible();
   await host.update();
   await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
   await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting)).toBe(true);
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('button', { name: 'New words' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New start' })).toBeVisible();
 });
 
 test('an update never pulls a child out of a word just opened', async ({ page, host }) => {
@@ -105,7 +114,7 @@ test('an update never pulls a child out of a word just opened', async ({ page, h
   await host.update();
   await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
   await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting)).toBe(true);
-  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); setTimeout(() => document.querySelector('.tile').click(), 50); });
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); setTimeout(() => document.querySelector('.start').click(), 50); });
   await page.waitForTimeout(3500);
   await expect(page.locator('.word')).toBeVisible();
 });
@@ -114,14 +123,14 @@ test('opens even where the browser refuses to save anything', async ({ page, hos
   await page.addInitScript(() => { ServiceWorkerContainer.prototype.getRegistration = ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('refused')); });
   await page.goto(host.url);
   await expect(page.getByText('Not saved yet')).toBeVisible();
-  await expect(page.getByRole('button', { name: "Teacher's words" })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
 });
 
 test('asks nothing of any other address', async ({ page, host }) => {
   const outside = [];
   page.context().on('request', r => { if (!r.url().startsWith(host.url)) outside.push(r.url()); });
   await openWord(page, host.url, 'bug');
-  await press(page, 'All words');
+  await press(page, 'Home');
   await expect(page.getByText(READY)).toBeVisible();
   expect(outside).toEqual([]);
 });
@@ -145,16 +154,26 @@ const sets = JSON.parse(await readFile(path.join(root, 'data/sets.json'), 'utf8'
 
 test.describe('without internet', () => {
   test.describe.configure({ mode: 'parallel' });
-  for (const [at, { id }] of sets.entries()) {
+  for (const { id } of sets) {
     test(`every word in ${id} says its own sounds`, async ({ page, host, viewport }) => {
       test.skip(viewport.width < viewport.height, 'checked in landscape');
       test.setTimeout(90_000);
       const mine = words.filter(w => w.set === id);
+      await inOrder(page);
+      await page.addInitScript(id => { // only this set's words, still read from what the app saved
+        const real = window.fetch;
+        window.fetch = async (...asked) => {
+          const answer = await real(...asked);
+          if (!String(asked[0]).endsWith('words.json')) return answer;
+          const list = await answer.json();
+          return Response.json({ ...list, words: list.words.filter(w => w.set === id) });
+        };
+      }, id);
       await page.goto(host.url);
       await expect(page.getByText(READY)).toBeVisible();
       await host.turnOff();
       await page.goto(host.url);
-      await page.locator('.tile').nth(at).click();
+      await page.getByRole('button', { name: 'Start' }).click();
       for (const { word, letters, start, whole } of mine) {
         await expect(page.locator('.word')).toHaveAttribute('data-word', word);
         for (const [i, sound] of letters.entries()) {
@@ -162,7 +181,7 @@ test.describe('without internet', () => {
           await page.locator('.letter').nth(i).click();
           await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain(sound);
         }
-        // The first word of a set also says "Now slide", which must be over before the slide is listened to.
+        // The first word also says "Now slide", which must be over before the slide is listened to.
         if (word === mine[0].word) await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain('voice/slide.mp3');
         for (const [stop, joined] of [[2, start], [3, whole]]) {
           const { x, y } = await arrow(page);
