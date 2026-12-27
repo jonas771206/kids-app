@@ -172,7 +172,7 @@ test.describe('without internet', () => {
   });
 
   // Every shape of word, by hand.
-  for (const mine of [['cat', 'men', 'job', 'hum', 'web', 'lot'], ['milk', 'jump', 'tent', 'flag', 'stop', 'crab']]) {
+  for (const mine of [['cat', 'yes', 'job', 'hum', 'web', 'lot'], ['milk', 'jump', 'tent', 'flag', 'stop', 'crab']]) {
     test(`${mine.join(', ')} say their own sounds`, async ({ page, host }) => {
       test.setTimeout(90_000);
       await inOrder(page);
