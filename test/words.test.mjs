@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { parseWords, soundsFor } from '../src/words.js';
 
 const HEAD = 'word,set,letters,stops,picture\n';
@@ -34,3 +35,11 @@ test('refuses stops that do not match the letters', () =>
 
 test('refuses a repeated word', () =>
   assert.throws(() => parseWords(HEAD + 'bug,u1,b-u-g,bu bug,\nbug,u1,b-u-g,bu bug,'), /bug.*twice/));
+
+test('every word in the app has its own picture, small enough to load fast', async () => {
+  const words = parseWords(await readFile(new URL('../data/words.csv', import.meta.url), 'utf8'));
+  const folder = new URL('../assets/pictures/', import.meta.url);
+  assert.deepEqual(words.map(w => w.picture), words.map(w => `${w.word}.webp`));
+  assert.deepEqual((await readdir(folder)).sort(), words.map(w => w.picture).sort());
+  for (const w of words) assert.ok((await stat(new URL(w.picture, folder))).size < 100_000, w.word);
+});

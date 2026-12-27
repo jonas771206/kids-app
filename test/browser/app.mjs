@@ -31,6 +31,12 @@ export const test = base.extend({
 export const heard = page => page.evaluate(() => { const s = document.body.dataset.played ?? ''; document.body.dataset.played = ''; return s.trim(); });
 export const expectHeard = (page, sounds) => expect.poll(() => page.evaluate(() => (document.body.dataset.played ?? '').trim())).toBe(sounds);
 
+// Serves the word list with one word's picture left out, as for a word that has none yet.
+export const withoutPicture = (page, word) => page.route('**/words.json', async route => {
+  const list = await (await route.fetch()).json();
+  await route.fulfill({ json: { ...list, words: list.words.map(w => w.word === word ? { ...w, picture: null } : w) } });
+});
+
 // Presses a button from the keyboard, which does not have to wait until a new page has settled.
 export const press = (page, name) => page.getByRole('button', { name }).press('Enter');
 

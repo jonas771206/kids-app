@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, arrow, arrive, press } from './app.mjs';
+import { test, expect, heard, expectHeard, arrow, arrive, press, withoutPicture } from './app.mjs';
 
 // Opens the teacher's words.
 async function start(page, site, { pictures = true } = {}) {
@@ -95,11 +95,12 @@ async function toTheEnd(page) {
 }
 
 test('the ending shows every word, with pictures even when they are off, and says them', async ({ page, site }) => {
+  await withoutPicture(page, 'red');
   await start(page, site, { pictures: false });
   await expect(page.locator('.picture')).toHaveCount(0);
   await toTheEnd(page);
   await expect(page.locator('.prize')).toHaveCount(6);
-  await expect(page.locator('.prize img')).toHaveCount(3);
+  await expect(page.locator('.prize img')).toHaveCount(5);
   await expect(page.locator('.prize', { hasText: 'red' })).toBeVisible();
   await press(page, 'hug');
   await expectHeard(page, 'words/hug.mp3');

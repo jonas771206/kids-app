@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, openWord, tapLetters, arrow, arrive, press } from './app.mjs';
+import { test, expect, heard, expectHeard, openWord, tapLetters, arrow, arrive, press, withoutPicture } from './app.mjs';
 
 test('each letter and each dot says that letter', async ({ page, site }) => {
   await openWord(page, site, 'bug');
@@ -94,6 +94,7 @@ test('sliding to the end says the whole word', async ({ page, site }) => {
 });
 
 test('a word without a picture shows no picture area', async ({ page, site }) => {
+  await withoutPicture(page, 'red');
   await openWord(page, site, 'red');
   await expect(page.locator('.picture')).toHaveCount(0);
   await expect(page.locator('.word')).toBeVisible();
@@ -189,6 +190,7 @@ test('the arrow works from a keyboard', async ({ page, site }) => {
 
 for (const word of ['bug', 'red']) {
   test(`on "${word}", every button is big enough, on screen and clear of the others`, async ({ page, site }) => {
+    await withoutPicture(page, 'red'); // so both layouts are checked
     await openWord(page, site, word);
     const { width, height } = page.viewportSize();
     const boxes = [];
