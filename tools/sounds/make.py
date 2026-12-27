@@ -1,5 +1,6 @@
 """Makes the app's computer-voice sounds. Not part of the app itself.
 
+    python make.py letters a s      a letter's own sound, from the recipes below
     python make.py stops re hu      the start of a word, such as "bu" in "bug"
     python make.py words bug bed    whole words
     python make.py voice            the spoken instructions
@@ -27,7 +28,25 @@ LINES = dict(tap="Tap the dot.", slide="Now slide.")
 LEAD = 0.395  # Kokoro's silence before a word, in seconds
 # How long the vowel of a stop lasts from its loud start. Later, the voice trails off into breath.
 VOWEL = 0.24
-VOWEL_FOR = dict(hu=0.18)  # this one drifts towards "ee" sooner
+# "hu" drifts towards "ee" sooner. In the others the first sound is as loud as the vowel, so it counts too.
+VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, ra=0.33)
+BREATHY = "cfhkpst"
+
+
+# How each letter sound is made: a word spoken slowly, and the part of it to use (in seconds).
+#   hold    stretch a steady moment of the voice
+#   breath  hiss shaped like the real one, so it can last longer
+#   cut     take the burst as it is, stopping before any vowel starts (no added "uh")
+# Then: length, fade in, fade out, loudness.
+LETTERS = dict(
+    a=("hold", "bˈæd", 0.90, 0.98, 0.45, 0.02, 0.14, 0.85),
+    m=("hold", "mmmˈæp", 0.69, 0.87, 0.45, 0.04, 0.12, 0.85),
+    n=("hold", "nnnˈæp", 0.66, 0.80, 0.45, 0.04, 0.12, 0.85),
+    s=("breath", "sssˈæt", 0.82, 0.90, 0.40, 0.05, 0.14, 0.45),
+    p=("cut", "ɐ pˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
+    k=("cut", "ɐ kˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
+)
+SLOW = 0.65
 
 
 def phonemes(text):
@@ -48,6 +67,20 @@ def loud_start(x):
     return np.argmax(level >= level.max() * 0.7) * step
 
 
+def first_sound(x, name):
+    """Where to start. Kokoro often hums for a moment before a breathy sound, which would turn "sa" into "uh-sa"."""
+    if name[0] not in BREATHY:
+        return LEAD
+    step = int(0.01 * RATE)
+    frames = [x[int(LEAD * RATE) + i * step:][:step] for i in range(1, 11)]
+    hiss = [(p * np.fft.rfftfreq(step, 1 / RATE)).sum() / p.sum() > 2000
+            for p in (np.abs(np.fft.rfft(f * np.hanning(step))) ** 2 for f in frames)]
+    at = next((i for i in range(len(hiss) - 1) if hiss[i] and hiss[i + 1]), None)
+    if at is None:  # a soft "h": start at its quietest moment
+        at = 2 + int(np.argmin([(f ** 2).mean() for f in frames[2:8]]))
+    return LEAD + (at + 1) * 0.01
+
+
 def fade(x, start, end):
     x, a, b = x.copy(), int(start * RATE), int(end * RATE)
     x[:a] *= np.linspace(0, 1, a)
@@ -55,24 +88,65 @@ def fade(x, start, end):
     return x
 
 
+def hold(x, start, end, length):
+    import pyworld
+
+    x = x.copy(order="C")
+    f0, t = pyworld.harvest(x, RATE, f0_floor=90, f0_ceil=400)
+    spectrum, breath = pyworld.cheaptrick(x, f0, t, RATE), pyworld.d4c(x, f0, t, RATE)
+    frames = int(length / 0.005)
+    at = np.linspace(start / 0.005, end / 0.005, frames)
+    i = np.floor(at).astype(int)
+    w = (at - i)[:, None]
+    s = np.exp((1 - w) * np.log(spectrum[i]) + w * np.log(spectrum[i + 1]))
+    b = (1 - w) * breath[i] + w * breath[i + 1]
+    s = s / s.sum(1, keepdims=True) * np.median(s.sum(1))
+    return pyworld.synthesize(np.linspace(215, 175, frames), s.copy(order="C"), b.copy(order="C"), RATE)
+
+
+def breath(x, start, end, length):
+    x, size = x[int(start * RATE):int(end * RATE)], 512
+    pieces = [np.abs(np.fft.rfft(x[k:k + size] * np.hanning(size))) ** 2 for k in range(0, len(x) - size, 128)]
+    shape, n = np.sqrt(np.mean(pieces, 0)), int(length * RATE)
+    hiss = np.fft.rfft(np.random.default_rng(1).standard_normal(n))
+    return np.fft.irfft(hiss * np.interp(np.fft.rfftfreq(n), np.fft.rfftfreq(size), shape), n)
+
+
+def letter(kokoro, name):
+    how, spoken, start, end, length, fade_in, fade_out, loud = LETTERS[name]
+    x, _ = kokoro.create(spoken + ".", voice=VOICE, speed=SLOW, is_phonemes=True, trim=False)
+    x = x.astype(float)
+    if how == "hold":
+        x = hold(x, start, end, length)
+    elif how == "breath":
+        x = breath(x, start, end, length)
+    else:
+        x = x[int(start * RATE):int(end * RATE)]
+    return fade(x, fade_in, fade_out), loud
+
+
 def make(kokoro, kind, name):
-    if kind == "voice":
+    loud = 0.85
+    if kind == "letters":
+        x, loud = letter(kokoro, name)
+    elif kind == "voice":
         x, _ = kokoro.create(LINES[name], voice=VOICE, speed=SPEED, lang="en-us")
         x = fade(x.astype(float), 0.004, 0.06)
     else:
         x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED, is_phonemes=True, trim=False)
         x = x.astype(float)
+        start = int(first_sound(x, name) * RATE)
         if kind == "stops":
-            end = loud_start(x) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
-            x = fade(x[int(LEAD * RATE):end], 0.004, 0.09)
+            end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
+            x = fade(x[start:end], 0.004, 0.09)
         else:
-            x = fade(x[int(LEAD * RATE):int(1.0 * RATE)], 0.004, 0.06)
+            x = fade(x[start:int(1.0 * RATE)], 0.004, 0.06)
     peak, seconds = abs(x).max(), len(x) / RATE
     if peak < 0.05:
         sys.exit(f"{kind}/{name} is silent")
     if kind != "voice" and seconds > 1.2:
         sys.exit(f"{kind}/{name} is too long: {seconds:.2f} s")
-    x = np.concatenate([np.zeros(int(0.03 * RATE)), x / peak * 0.85, np.zeros(int(0.08 * RATE))])
+    x = np.concatenate([np.zeros(int(0.03 * RATE)), x / peak * loud, np.zeros(int(0.08 * RATE))])
     wav, mp3 = os.path.join(WORK, f"{kind}-{name}.wav"), os.path.join(OUT, kind, f"{name}.mp3")
     os.makedirs(os.path.dirname(mp3), exist_ok=True)
     sf.write(wav, x, RATE)
@@ -82,8 +156,8 @@ def make(kokoro, kind, name):
 
 if __name__ == "__main__":
     kind, names = sys.argv[1], sys.argv[2:]
-    if kind not in ("stops", "words", "voice"):
-        sys.exit("Say what to make: stops, words or voice")
+    if kind not in ("letters", "stops", "words", "voice"):
+        sys.exit("Say what to make: letters, stops, words or voice")
     kokoro = Kokoro(os.path.join(WORK, "kokoro-v1.0.onnx"), os.path.join(WORK, "voices-v1.0.bin"))
     for name in names or LINES:
         make(kokoro, kind, name)
