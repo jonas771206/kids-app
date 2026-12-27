@@ -256,8 +256,8 @@ test('a finger that rushes ahead does not hurry the arrow, and every letter is h
   await page.mouse.up();
   const [b, u, g] = await page.evaluate(() => window.times);
   for (const gap of [u - b, g - u]) {
-    expect(gap).toBeGreaterThan(650);
-    expect(gap).toBeLessThan(1500);
+    expect(gap).toBeGreaterThan(270);
+    expect(gap).toBeLessThan(600);
   }
   await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3'); // no "bu" on the way
 });
@@ -266,11 +266,18 @@ test('letting go early stops the arrow there, and only that part is said', async
   await openWord(page, site, 'bug');
   await tapLetters(page);
   const { x, y } = await arrow(page);
-  await page.mouse.move(x[0], y);
-  await page.mouse.down();
-  await page.mouse.move(x[3], y);
+  // Lifts, in the page, the moment "u" is reached, so that a slow test machine does not matter.
+  await page.evaluate(([from, to, y]) => {
+    const arrow = document.querySelector('.arrow');
+    const send = (type, x) => arrow.dispatchEvent(new PointerEvent(type, { pointerId: 22, pointerType: 'touch', button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    const watch = new MutationObserver(() => {
+      if (document.querySelectorAll('.letter.reached').length === 2) { watch.disconnect(); send('pointerup', to); }
+    });
+    watch.observe(document.querySelector('.word'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    send('pointerdown', from);
+    send('pointermove', to);
+  }, [x[0], x[3], y]);
   await arrive(page, 2);
-  await page.mouse.up();
   await expectHeard(page, 'letters/b.mp3 letters/u.mp3 stops/bu.mp3');
   await page.waitForTimeout(900);
   await arrive(page, 2);

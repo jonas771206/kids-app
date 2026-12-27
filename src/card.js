@@ -5,7 +5,7 @@ import { createSlide } from './slide.js';
 import { joinedSound, letterSound } from './words.js';
 
 const REACHED_AT = 0.4; // how far into a letter the arrow counts as having reached it
-const LETTER_MS = 700;  // the least time from one letter to the next, so that each can be heard. Higher is slower.
+const LETTER_MS = 300;  // the least time from one letter to the next, chosen by trying several. Higher is slower.
 const STILL = 8;        // px. Smaller movements than this are a resting finger.
 
 export function showCard(root, { word, position, total, pictures, ground, speaker, onNext, onBack, onHome, onSlideComplete = () => {}, onLetter = () => {} }) {
