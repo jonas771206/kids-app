@@ -1,0 +1,16 @@
+name: Debug
+on: { push: { branches: [debug-webkit-update] } }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { kind: [as-is, no-cache] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - if: matrix.kind == 'no-cache'
+        run: python3 debug/fix.py
+      - run: npx playwright test offline.spec.mjs -g "an update waits" --project="webkit landscape" --repeat-each=4 --workers=2

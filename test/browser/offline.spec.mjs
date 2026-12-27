@@ -85,7 +85,22 @@ test('an update waits until the app is opened again', async ({ page, host }) => 
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.waitForTimeout(500);
   await expect(page.locator('.word')).toHaveAttribute('data-word', 'bug'); // still playing, undisturbed
+  const look = async when => console.log(when, JSON.stringify(await page.evaluate(async () => ({
+    text: document.querySelector('#app').textContent.trim().slice(0, 60),
+    label: document.querySelector('.start')?.getAttribute('aria-label') ?? null,
+    home: (await (await fetch('./home.js')).text()).includes('New start'),
+    homeNoStore: (await (await fetch('./home.js', { cache: 'no-store' })).text()).includes('New start'),
+    version: (await (await fetch('./words.json')).json()).version,
+    caches: await caches.keys(),
+    waiting: !!(await navigator.serviceWorker.getRegistration()).waiting,
+    nav: performance.getEntriesByType('navigation')[0]?.type,
+    modules: performance.getEntriesByType('resource').filter(r => /home|main/.test(r.name)).map(r => [r.name.split('/').pop(), r.transferSize, Math.round(r.workerStart), Math.round(r.duration)]),
+  })).catch(e => String(e))));
+  page.on('framenavigated', f => console.log('navigated', f.url()));
+  await look('before');
   await page.goto(host.url);
+  for (const ms of [100, 1000, 3000, 3000]) { await page.waitForTimeout(ms); await look('after ' + ms); }
+  await page.reload(); await page.waitForTimeout(1000); await look('one more reload');
   await expect(page.getByRole('button', { name: 'New start' })).toBeVisible();
 });
 
