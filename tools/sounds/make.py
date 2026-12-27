@@ -37,11 +37,11 @@ BREATHY = "cfhkpst"
 # tones fixes it: by how much, fully below which tone (Hz), and not at all 800 Hz above that.
 CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700), u=(0.12, 1000), e=(0.12, 1000))
 END = 1.0  # where a whole word ends, in seconds
-END_FOR = dict(hop=0.86, cup=0.86, tub=0.86)  # their last puff was heard as "hop it"
+END_FOR = dict(tub=0.86)  # its last puff was heard as "tub it"
 START_FOR = dict(hop=0.425, he=LEAD, hen=LEAD, le=0.435, leg=0.435)  # where first_sound() below gets it wrong
 SPEED_FOR = dict(pen=0.85)
 MORE_BREATH = dict(hop=(0.09, 1.8))  # its "h" was too faint: how long to breathe first, in seconds, and how loudly
-SOFT_END = dict(hop=(0.375, -25))  # its last puff was too strong: quieter from when, in seconds, and by how many decibels
+BEST_P = "top"  # every word ending in "p" gets the "p" of this one, so that they all match
 
 
 # How each letter sound is made: a word spoken slowly, and the part of it to use (in seconds).
@@ -145,9 +145,25 @@ def add_breath(x, at, length, loud):
                         np.concatenate([np.full((frames, breath.shape[1]), 1 - 1e-6), breath[i:]]))
 
 
-def soften_end(x, start, decibels):
-    seconds = np.arange(len(x)) / RATE
-    return x * 10 ** (decibels * np.clip((seconds - start) / 0.015, 0, 1) / 20)
+def levels(x):
+    """Loudness every 10 ms, in decibels."""
+    step = int(0.01 * RATE)
+    return np.array([20 * np.log10(np.sqrt(np.mean(x[i:i + step] ** 2)) + 1e-6) for i in range(0, len(x) - step, step)])
+
+
+def lips_close(x):
+    """Where the vowel has died away before a last "p"."""
+    level = levels(x)
+    vowel = int(np.argmax(level))
+    return (vowel + int(np.argmax(level[vowel:] < level.max() - 31))) * int(0.01 * RATE)
+
+
+def borrow_end(x, other):
+    """Gives a word the ending of another, from where the lips close."""
+    x, other, blend = x / abs(x).max(), other / abs(other).max(), int(0.01 * RATE)
+    a, b, ramp = lips_close(x), lips_close(other), np.linspace(0, 1, blend)
+    joint = x[a:a + blend] * (1 - ramp) + other[b:b + blend] * ramp
+    return np.concatenate([x[:a], joint, other[b + blend:]])
 
 
 def hold(x, start, end, length):
@@ -183,6 +199,24 @@ def letter(kokoro, name):
     return fade(x, fade_in, fade_out), loud
 
 
+def spoken(kokoro, kind, name):
+    """A whole word, or its start for a stop."""
+    x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED_FOR.get(name, SPEED), is_phonemes=True, trim=False)
+    x = x.astype(float)
+    start = int(first_sound(x, name) * RATE)
+    for vowel in CLEARER:
+        if vowel in name:
+            x = clear_vowel(x, *CLEARER[vowel])
+    if kind == "stops":
+        end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
+        return fade(x[start:end], 0.004, 0.09)
+    end = END_FOR.get(name, END)
+    if name in MORE_BREATH:
+        at, (length, loudness) = start / RATE + 0.02, MORE_BREATH[name]
+        x, start, end = add_breath(x, at, length, loudness), 0, end - at + length
+    return fade(x[start:int(end * RATE)], 0.004, 0.06)
+
+
 def make(kokoro, kind, name):
     loud = 0.85
     if kind == "letters":
@@ -191,23 +225,9 @@ def make(kokoro, kind, name):
         x, _ = kokoro.create(LINES[name], voice=VOICE, speed=SPEED, lang="en-us")
         x = fade(x.astype(float), 0.004, 0.06)
     else:
-        x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED_FOR.get(name, SPEED), is_phonemes=True, trim=False)
-        x = x.astype(float)
-        start = int(first_sound(x, name) * RATE)
-        for vowel in CLEARER:
-            if vowel in name:
-                x = clear_vowel(x, *CLEARER[vowel])
-        if kind == "stops":
-            end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
-            x = fade(x[start:end], 0.004, 0.09)
-        else:
-            end = END_FOR.get(name, END)
-            if name in MORE_BREATH:
-                at, (length, loudness) = start / RATE + 0.02, MORE_BREATH[name]
-                x, start, end = add_breath(x, at, length, loudness), 0, end - at + length
-            x = fade(x[start:int(end * RATE)], 0.004, 0.06)
-            if name in SOFT_END:
-                x = soften_end(x, *SOFT_END[name])
+        x = spoken(kokoro, kind, name)
+        if kind == "words" and name.endswith("p") and name != BEST_P:
+            x = borrow_end(x, spoken(kokoro, kind, BEST_P))
     peak, seconds = abs(x).max(), len(x) / RATE
     if peak < 0.05:
         sys.exit(f"{kind}/{name} is silent")
