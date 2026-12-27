@@ -1,11 +1,12 @@
 // One word: its picture, a button for each letter and dot, and the arrow to slide along.
+// The arrow is locked until every letter has been tapped. "tapped" holds the letters tapped so far.
 import { el, icon, switchButton } from './dom.js';
 import { createSlide } from './slide.js';
 import { joinedSound, letterSound } from './words.js';
 
 const REACHED_AT = 0.4; // how far into a letter the finger counts as having reached it
 
-export function showCard(root, { word, position, total, pictures, ground, speaker, onNext, onBack, onHome, onPictures, onSlideComplete = () => {}, onLetter = () => {} }) {
+export function showCard(root, { word, position, total, pictures, ground, speaker, tapped = new Set(), onNext, onBack, onHome, onPictures, onSlideComplete = () => {}, onLetter = () => {} }) {
   let finger = null; // the one pointer that drives the slide
   let box = null;    // where the arrow and letters are, measured when a slide starts
   let lit = 0;
@@ -31,6 +32,8 @@ export function showCard(root, { word, position, total, pictures, ground, speake
       place(0);
       light(letters[i]);
       speaker.play(letterSound(part));
+      tapped.add(i);
+      showTapped();
       onLetter(i);
     }));
 
@@ -44,6 +47,12 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   const fill = el('i', { class: 'fill' });
   const arrow = el('div', { class: 'arrow', role: 'slider', tabindex: 0, 'aria-label': 'Slide to hear the word', 'aria-valuemin': 0, 'aria-valuemax': word.parts.length },
     el('i'), fill, icon('next'), knob);
+  const locked = () => tapped.size < letters.length;
+  function showTapped() {
+    letters.forEach((l, i) => l.classList.toggle('tapped', tapped.has(i)));
+    arrow.setAttribute('aria-disabled', String(locked()));
+  }
+  showTapped();
   const place = x => { knob.style.left = fill.style.width = `${x}px`; };
 
   const slide = createSlide({
@@ -70,7 +79,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   }
 
   arrow.addEventListener('pointerdown', e => {
-    if (e.button || finger !== null) return;
+    if (e.button || finger !== null || locked()) return;
     e.preventDefault();
     finger = e.pointerId;
     try { arrow.setPointerCapture(finger); } catch { /* the finger has already gone */ }
@@ -89,7 +98,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   }
   arrow.addEventListener('keydown', e => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!step || finger !== null) return;
+    if (!step || finger !== null || locked()) return;
     e.preventDefault();
     measure();
     const n = Math.max(0, Math.min(word.parts.length, Number(arrow.getAttribute('aria-valuenow')) + step));

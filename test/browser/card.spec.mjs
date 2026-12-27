@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, openWord, arrow } from './app.mjs';
+import { test, expect, heard, expectHeard, openWord, tapLetters, arrow } from './app.mjs';
 
 test('each letter and each dot says that letter', async ({ page, site }) => {
   await openWord(page, site, 'bug');
@@ -15,8 +15,62 @@ test('each letter and each dot says that letter', async ({ page, site }) => {
   }
 });
 
+const slideTo = async (page, n) => {
+  const { x, y } = await arrow(page);
+  await page.mouse.move(x[0], y);
+  await page.mouse.down();
+  await page.mouse.move(x[n], y);
+  await page.mouse.up();
+};
+
+test('the arrow stays locked until every letter has been tapped, in any order', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  const slider = page.getByRole('slider');
+  const letters = page.locator('.letter');
+  for (const i of [null, 2, 0, 0]) { // tapping one letter twice does not count for another
+    if (i !== null) { await letters.nth(i).click(); await expect.poll(() => heard(page)).toMatch(/^letters/); }
+    await expect(slider).toHaveAttribute('aria-disabled', 'true');
+    await slideTo(page, 3);
+    await slider.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(700);
+    expect(await heard(page)).toBe('');
+    await expect(page.locator('.letter.reached')).toHaveCount(0);
+  }
+  await expect(page.locator('.letter.tapped')).toHaveCount(2);
+  await letters.nth(1).click();
+  await expect(slider).toHaveAttribute('aria-disabled', 'false');
+  await expect.poll(() => heard(page)).toMatch(/^letters/);
+  await slideTo(page, 3);
+  await expectHeard(page, 'letters/g.mp3 words/bug.mp3');
+});
+
+test('the arrow locks again each time a word is opened', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  await tapLetters(page);
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'false');
+  await page.getByRole('button', { name: 'Next word' }).click();
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'true');
+  await page.getByRole('button', { name: 'Word before' }).click();
+  await expect(page.locator('.word')).toHaveAttribute('data-word', 'bug');
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('turning the iPad or switching pictures keeps the letters already tapped', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  await tapLetters(page);
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({ width: height, height: width });
+  await page.getByRole('switch', { name: 'Pictures' }).click();
+  await expect(page.locator('.picture')).toHaveCount(0);
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'false');
+  await slideTo(page, 3);
+  await expect.poll(() => heard(page)).toContain('words/bug.mp3');
+});
+
 test('sliding to "u" says b, u, then "bu"', async ({ page, site }) => {
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   const { x, y } = await arrow(page);
   await page.mouse.move(x[0], y);
   await page.mouse.down();
@@ -30,6 +84,7 @@ test('sliding to "u" says b, u, then "bu"', async ({ page, site }) => {
 
 test('sliding to the end says the whole word', async ({ page, site }) => {
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   const { x, y } = await arrow(page);
   await page.mouse.move(x[0], y);
   await page.mouse.down();
@@ -74,6 +129,7 @@ test('back is off on the first word, and next after the last word goes home', as
 
 test('leaving a word stops a part that is waiting to be said', async ({ page, site }) => {
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   const { x, y } = await arrow(page);
   await page.mouse.move(x[0], y);
   await page.mouse.down();
@@ -92,6 +148,7 @@ const finger = (page, type, id, x, y) => page.evaluate(([type, id, x, y]) => {
 
 test('a second finger or a palm does not disturb the slide', async ({ page, site }) => {
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   const { x, y } = await arrow(page);
   await finger(page, 'pointerdown', 11, x[0], y);
   await finger(page, 'pointermove', 11, x[2], y);
@@ -107,6 +164,7 @@ test('a second finger or a palm does not disturb the slide', async ({ page, site
 
 test('a slide the iPad interrupts still ends, and the next one works', async ({ page, site }) => {
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   const { x, y } = await arrow(page);
   await finger(page, 'pointerdown', 11, x[0], y);
   await finger(page, 'pointermove', 11, x[2], y);
@@ -133,6 +191,7 @@ test('sound comes back after the iPad pauses it', async ({ page, site }) => {
 
 test('the arrow works from a keyboard', async ({ page, site }) => {
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   await page.getByRole('slider').focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
@@ -177,6 +236,7 @@ test('the first touch after a lock can be a slide, even if the sound is frozen',
     };
   });
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   await page.evaluate(() => { window.testAudio.frozen = true; document.dispatchEvent(new Event('visibilitychange')); });
   const { x, y } = await arrow(page);
   await page.mouse.move(x[0], y);
@@ -189,6 +249,7 @@ test('the first touch after a lock can be a slide, even if the sound is frozen',
 
 test('where the finger lifts is what counts', async ({ page, site }) => {
   await openWord(page, site, 'bug');
+  await tapLetters(page);
   const { x, y } = await arrow(page);
   await finger(page, 'pointerdown', 11, x[0], y);
   await finger(page, 'pointermove', 11, x[2], y);

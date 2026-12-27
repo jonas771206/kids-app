@@ -7,8 +7,9 @@
 - [x] Tile page and word card
 - [x] Home Screen and offline use
 - [x] First sounds approved by ear
-- [ ] On the web address
-- [ ] Checked on a real iPad
+- [x] On the web address
+- [x] Checked on a real iPad
+- [x] Arrow locked until every letter has been tapped
 
 ## Stage 2: finish the screens
 
