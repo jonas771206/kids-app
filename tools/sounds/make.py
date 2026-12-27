@@ -38,11 +38,15 @@ BREATHY = "cfhkpst"
 CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700), u=(0.12, 1000), e=(0.12, 1000))
 CLEARER_FOR = dict(hut=0.2, met=0.2, sob=0.3, tin=0.4)  # words that need more of it
 END = 1.0  # where a whole word ends, in seconds
-END_FOR = dict(tub=0.86, hub=0.78, kit=0.92)  # their last puff was heard as "tub it", "hubby" and "kits"
+END_FOR = dict(tub=0.86, hub=0.78, kit=0.92,  # their last puff was heard as "tub it", "hubby" and "kits"
+               mask=1.08, fast=1.06, last=1.08, smog=1.04)  # these take a little longer
 START_FOR = dict(hop=0.425, he=LEAD, hen=LEAD, le=0.435, leg=0.435,
-                 hid=0.425, hog=0.425, hum=0.47, la=0.455, lap=0.455, led=0.435, lo=0.435, lot=0.435)  # where first_sound() below gets it wrong
-SPEED_FOR = dict(pen=0.85, bit=0.85, cub=0.85, hum=0.95, kit=0.82)
-MORE_BREATH = {word: (0.09, 1.8) for word in "hop hog hum fit".split()}  # their first sound was too faint: how long to breathe first, in seconds, and how loudly
+                 hid=0.425, hog=0.425, hum=0.47, la=0.455, lap=0.455, led=0.435, lo=0.435, lot=0.435, lump=0.44, grin=0.44, twig=0.44,
+                 gla=0.44, gra=0.46, gri=0.46, gru=0.46, cla=0.46, clu=0.46, plu=0.46, lu=0.435, las=0.455, mil=0.44, hun=0.425)  # where first_sound() below gets it wrong
+SPEED_FOR = dict(pen=0.85, bit=0.85, cub=0.85, hum=0.95, hun=0.95, kit=0.82, plop=0.85)
+MORE_BREATH = {word: (0.09, 1.8) for word in "hop hog hum".split()}  # their first sound was too faint: how long to breathe first, in seconds, and how loudly
+KEEP_HUM = ("pal", "peg", "tot")  # skip_hum() below made these less clear
+F_FOR = "fa fas fast fat fe fed fig fis fist fit fu fun".split()  # the voice hums before their "f", so they get a clean one
 BEST_P = "top"  # every word ending in "p" gets the "p" of this one, so that they all match
 
 
@@ -105,6 +109,19 @@ def first_sound(x, name):
     return LEAD + (at + 1) * 0.01
 
 
+def skip_hum(x, start):
+    """Skips a short hum that is over before a "c", "k", "p", "s" or "t" starts."""
+    step, size = int(0.01 * RATE), int(0.02 * RATE)
+    tones = np.fft.rfftfreq(size, 1 / RATE)
+    frames = [np.abs(np.fft.rfft(x[start + i * step:][:size] * np.hanning(size))) ** 2 for i in range(45)]
+    loud = 10 * np.log10(max(f.sum() for f in frames))
+    whole = [10 * np.log10(f.sum() + 1e-12) - loud for f in frames]
+    low = [10 * np.log10(f[(tones > 80) & (tones < 600)].sum() + 1e-12) - loud for f in frames]
+    vowel = next(i for i, level in enumerate(whole) if level >= -4)
+    quiet = next((i for i in range(min(9, vowel - 1)) if low[i] < -24), 0)
+    return start + quiet * step
+
+
 def fade(x, start, end):
     x, a, b = x.copy(), int(start * RATE), int(end * RATE)
     x[:a] *= np.linspace(0, 1, a)
@@ -148,6 +165,19 @@ def add_breath(x, at, length, loud):
                         np.concatenate([np.full((frames, breath.shape[1]), 1 - 1e-6), breath[i:]]))
 
 
+def clean_f(kokoro, x):
+    """Replaces everything before the vowel with a plain "f"."""
+    level = levels(x)
+    vowel = int(np.argmax(level[45:70] >= level.max() - 3)) + 45  # it always starts suddenly, about half a second in
+    x = x[int((vowel - 1) * 0.01 * RATE):]
+    slow, _ = kokoro.create(LETTERS["f"][1] + ".", voice=VOICE, speed=SLOW, is_phonemes=True, trim=False)
+    hiss, blend = breath(slow.astype(float), 0.92, 0.99, 0.13), int(0.015 * RATE)
+    hiss *= 10 ** ((level.max() - 15) / 20) / np.sqrt(np.mean(hiss ** 2))
+    hiss[:int(0.04 * RATE)] *= np.linspace(0, 1, int(0.04 * RATE))
+    ramp = np.linspace(0, 1, blend)
+    return np.concatenate([hiss[:-blend], hiss[-blend:] * (1 - ramp) + x[:blend] * ramp, x[blend:]]), (vowel - 1) * 0.01 - 0.13 + 0.015
+
+
 def levels(x):
     """Loudness every 10 ms, in decibels."""
     step = int(0.01 * RATE)
@@ -189,6 +219,24 @@ def breath(x, start, end, length):
     return np.fft.irfft(hiss * np.interp(np.fft.rfftfreq(n), np.fft.rfftfreq(size), shape), n)
 
 
+def blend(name):
+    """Two consonants that start a word, such as "fl": the two letter sounds, run together, with no vowel."""
+    def sound(letter):
+        file = os.path.join(OUT, "letters", CONSONANTS.get(letter, letter).replace("ɡ", "g").replace("ɹ", "r") + ".mp3")
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", file, "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-"],
+                             capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).astype(float)
+        heard = np.flatnonzero(abs(x) > 0.02 * abs(x).max())
+        return x[heard[0]:heard[-1]]
+
+    first, second = sound(name[0]), sound(name[1])
+    join = int(0.03 * RATE)
+    first = first[:int((0.24 if name[0] in "sf" else 0.09) * RATE)]
+    ramp = np.linspace(0, 1, join)
+    x = np.concatenate([first[:-join], first[-join:] * (1 - ramp) + second[:join] * ramp, second[join:]])
+    return fade(x[:int(0.55 * RATE)], 0.004, 0.09 if name[1] in "lrmnw" else 0.02)
+
+
 def letter(kokoro, name):
     how, spoken, start, end, length, fade_in, fade_out, loud = LETTERS[name]
     x, _ = kokoro.create(spoken + ".", voice=VOICE, speed=SLOW, is_phonemes=True, trim=False)
@@ -207,12 +255,18 @@ def spoken(kokoro, kind, name):
     x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED_FOR.get(name, SPEED), is_phonemes=True, trim=False)
     x = x.astype(float)
     start = int(first_sound(x, name) * RATE)
+    if name[0] in "ckpst" and name not in START_FOR and name not in KEEP_HUM:
+        start = skip_hum(x, start)
     for vowel in CLEARER:
         if vowel in name:
             amount, below = CLEARER[vowel]
             x = clear_vowel(x, CLEARER_FOR.get(name, amount), below)
+    if name in F_FOR:
+        x, cut = clean_f(kokoro, x)
+        x, start = np.concatenate([np.zeros(int(cut * RATE)), x]), int(cut * RATE)
     if kind == "stops":
-        end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
+        usual = 0.33 if len(name) == 3 and name[1] in "lrmnw" else VOWEL
+        end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, usual) * RATE)
         return fade(x[start:end], 0.004, 0.09)
     end = END_FOR.get(name, END)
     if name in MORE_BREATH:
@@ -229,7 +283,8 @@ def make(kokoro, kind, name):
         x, _ = kokoro.create(LINES[name], voice=VOICE, speed=SPEED, lang="en-us")
         x = fade(x.astype(float), 0.004, 0.06)
     else:
-        x = spoken(kokoro, kind, name)
+        whole = name[-1] not in VOWELS  # "mil" in "milk" is said like a word
+        x = blend(name) if len(name) == 2 and whole else spoken(kokoro, "words" if whole else kind, name)
         if kind == "words" and name.endswith("p") and name != BEST_P:
             x = borrow_end(x, spoken(kokoro, kind, BEST_P))
     peak, seconds = abs(x).max(), len(x) / RATE
