@@ -95,7 +95,7 @@ test('saved files are always asked for again, never reused from memory', async (
   await expect(page.getByText(READY)).toBeVisible();
   await page.goto(host.url);
   const rule = file => page.evaluate(async file => (await fetch(file, { cache: 'no-store' })).headers.get('cache-control'), file);
-  for (const file of ['./', './home.js', './words.json', './app.css']) expect(await rule(file)).toBe('no-cache');
+  for (const file of ['./index.html', './home.js', './words.json', './app.css']) expect(await rule(file)).toBe('no-cache');
 });
 
 test('coming back to the first page from another app also brings in an update', async ({ page, host }) => {
