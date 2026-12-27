@@ -55,6 +55,11 @@ export async function build({ root, out, draft = false }) {
   const version = sha(files.map(f => `${f} ${sha(dist.get(f))}\n`).join('') + list).slice(0, 12);
   dist.set('words.json', JSON.stringify({ version, draft, sets, words }));
   files.push('words.json');
+  const worker = dist.get('sw.js');
+  if (worker) {
+    const saved = files.filter(f => f !== 'sw.js');
+    dist.set('sw.js', worker.toString().replace("'__VERSION__'", JSON.stringify(version)).replace("'__FILES__'", JSON.stringify(saved)));
+  }
 
   await rm(out, { recursive: true, force: true });
   for (const [file, contents] of dist) {

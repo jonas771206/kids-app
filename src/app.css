@@ -31,7 +31,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .tile b { font-size: 96px; line-height: 1; }
 .tile span { font-size: 32px; }
 .tile svg { height: 74%; stroke-width: 2.5; }
-.settings { display: flex; justify-content: flex-end; gap: 28px; }
+.settings { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.saving { margin: 0; font-size: 18px; }
 
 /* Word card */
 .card { height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 57fr); }
