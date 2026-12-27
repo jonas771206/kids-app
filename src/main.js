@@ -20,7 +20,7 @@ const speaker = createSpeaker('./sounds/', {
   onPlay: path => { document.body.dataset.played = `${document.body.dataset.played ?? ''}${path} `; },
 });
 let card = null;     // the word card or the ending page, if one is open
-let practice = null; // the rules running on it in practice alone
+let practice = null; // the rules guiding the child through that word
 let saving = 'saving';
 
 function change(name, value) {
@@ -54,24 +54,20 @@ function home() {
   });
 }
 
-function open(list, at, tapped = new Set()) {
+function open(list, at) {
   close();
-  const { alone } = settings;
-  speaker.preload([...list.flatMap(soundsFor), ...(alone ? Object.values(VOICE) : [])]);
+  speaker.preload([...list.flatMap(soundsFor), ...Object.values(VOICE)]);
   let letter = null; // the letter sound still playing, if any
   card = showCard(app, {
     word: list[at],
     position: at,
     total: list.length,
     pictures: settings.pictures,
-    alone,
     ground: GROUNDS[at % GROUNDS.length],
     speaker,
-    tapped,
-    onNext: turn(() => (at + 1 < list.length ? open(list, at + 1) : alone ? ending(list) : home())),
+    onNext: turn(() => (at + 1 < list.length ? open(list, at + 1) : ending(list))),
     onBack: turn(() => open(list, at - 1)),
     onHome: turn(home),
-    onPictures: on => { change('pictures', on); open(list, at, tapped); },
     onLetter: (i, sound) => {
       letter = sound;
       sound.then(() => { if (letter === sound) letter = null; });
@@ -79,7 +75,6 @@ function open(list, at, tapped = new Set()) {
     },
     onSlideComplete: () => practice?.slideComplete(),
   });
-  if (!alone) return;
   const shown = card;
   practice = createPractice({
     count: list[at].parts.length,

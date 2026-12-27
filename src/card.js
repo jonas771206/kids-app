@@ -1,6 +1,6 @@
 // One word: its picture, a button for each letter and dot, and the arrow to slide along.
-// The arrow is locked until every letter has been tapped. "tapped" holds the letters tapped so far.
-import { el, icon, switchButton } from './dom.js';
+// The arrow is locked until every letter has been tapped.
+import { el, icon } from './dom.js';
 import { createSlide } from './slide.js';
 import { joinedSound, letterSound } from './words.js';
 
@@ -8,7 +8,8 @@ const REACHED_AT = 0.4; // how far into a letter the arrow counts as having reac
 const LETTER_MS = 700;  // the least time from one letter to the next, so that each can be heard. Higher is slower.
 const STILL = 8;        // px. Smaller movements than this are a resting finger.
 
-export function showCard(root, { word, position, total, pictures, alone = false, ground, speaker, tapped = new Set(), onNext, onBack, onHome, onPictures, onSlideComplete = () => {}, onLetter = () => {} }) {
+export function showCard(root, { word, position, total, pictures, ground, speaker, onNext, onBack, onHome, onSlideComplete = () => {}, onLetter = () => {} }) {
+  const tapped = new Set(); // the letters tapped so far
   let finger = null; // the one pointer that drives the slide
   let box = null;    // where the arrow and letters are, measured when a slide starts
   let at = 0;        // where the arrow's circle is
@@ -132,8 +133,8 @@ export function showCard(root, { word, position, total, pictures, alone = false,
   addEventListener('resize', reset);
 
   const showPicture = pictures && word.picture;
-  // In practice alone the picture waits, hidden, until the word is built.
-  const picture = showPicture && onTap(el('button', { class: 'picture', disabled: alone, 'aria-label': 'Hear the word' }, el('img', { src: `./pictures/${word.picture}`, alt: '', draggable: 'false' })), () => {
+  // The picture waits, hidden, until the word is built.
+  const picture = showPicture && onTap(el('button', { class: 'picture', disabled: true, 'aria-label': 'Hear the word' }, el('img', { src: `./pictures/${word.picture}`, alt: '', draggable: 'false' })), () => {
     reset();
     speaker.play(joinedSound(word, word.parts.length));
   });
@@ -144,8 +145,7 @@ export function showCard(root, { word, position, total, pictures, alone = false,
     picture || null,
     el('div', { class: 'page' },
       el('div', { class: 'top' },
-        el('button', { class: 'round', 'aria-label': 'All words', onclick: onHome }, icon('home')),
-        alone ? null : switchButton('Pictures', 'picture', pictures, onPictures)),
+        el('button', { class: 'round', 'aria-label': 'All words', onclick: onHome }, icon('home'))),
       el('div', { class: 'middle' }, el('div', { class: 'word', 'data-word': word.word }, ...letters), arrow),
       el('nav', {},
         el('button', { class: 'round', 'aria-label': 'Word before', disabled: position === 0, onclick: onBack }, icon('back')),

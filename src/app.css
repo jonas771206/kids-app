@@ -38,7 +38,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .tile svg { height: 74%; stroke-width: 2.5; }
 .settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; }
 .saving { flex: 1 1 260px; margin: 0; font-size: 18px; }
-.switches { display: flex; gap: 20px; flex: none; }
 
 /* Word card */
 .card { height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 57fr); }
@@ -69,7 +68,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .place i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; }
 .place .here { background: currentColor; }
 
-/* Practice alone */
+/* Guiding the child */
 .picture:disabled { cursor: default; }
 .picture img { transition: opacity .2s ease-out, visibility .2s; }
 .picture:disabled img { visibility: hidden; opacity: 0; }

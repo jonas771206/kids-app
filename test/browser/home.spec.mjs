@@ -61,19 +61,21 @@ test('the last set used is outlined, also after closing the app', async ({ page,
   await expect(page.locator('.tile[aria-current]')).toHaveAttribute('aria-label', "Teacher's words");
 });
 
-test('both switches are remembered', async ({ page, site }) => {
-  await page.goto(site);
-  const alone = page.getByRole('switch', { name: 'Practice alone' }), pictures = page.getByRole('switch', { name: 'Pictures' });
-  await expect(alone).toHaveAttribute('aria-checked', 'false');
+test('the picture switch hides pictures, and is remembered', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  await expect(page.locator('.picture')).toBeVisible();
+  await press(page, 'All words');
+  const pictures = page.getByRole('switch', { name: 'Pictures' });
+  await expect(page.getByRole('switch')).toHaveCount(1);
   await expect(pictures).toHaveAttribute('aria-checked', 'true');
-  await alone.click();
-  await pictures.click();
-  await page.reload();
-  await expect(alone).toHaveAttribute('aria-checked', 'true');
+  await pictures.press('Enter');
+  await openWord(page, site, 'bug');
+  await expect(page.locator('.picture')).toHaveCount(0);
+  await press(page, 'All words');
   await expect(pictures).toHaveAttribute('aria-checked', 'false');
 });
 
-for (const [name, saved] of [['damaged', '{oops'], ['nonsense', '{"pictures":"x","alone":7,"lastSet":{}}'], ['empty', 'null']]) {
+for (const [name, saved] of [['damaged', '{oops'], ['nonsense', '{"pictures":"x","lastSet":{}}'], ['empty', 'null']]) {
   test(`opens when the saved settings are ${name}`, async ({ page, site }) => {
     await page.addInitScript(s => localStorage.setItem('settings', s), saved);
     await openWord(page, site, 'bug');

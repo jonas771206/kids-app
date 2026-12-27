@@ -1,8 +1,8 @@
 import { test, expect, heard, expectHeard, arrow, arrive, press } from './app.mjs';
 
-// Opens the teacher's words with practice alone switched on.
+// Opens the teacher's words.
 async function start(page, site, { pictures = true } = {}) {
-  await page.addInitScript(s => localStorage.setItem('settings', s), JSON.stringify({ alone: true, pictures }));
+  await page.addInitScript(s => localStorage.setItem('settings', s), JSON.stringify({ pictures }));
   await page.goto(site);
   await page.getByRole('button', { name: "Teacher's words" }).click();
 }
@@ -155,15 +155,6 @@ test('from the ending, the set can be done again, or left', async ({ page, site 
   await toTheEnd(page);
   await press(page, 'All words');
   await expect(page.locator('.tile').first()).toBeVisible();
-});
-
-test('with an adult there is no glow, voice or ending', async ({ page, site }) => {
-  await page.goto(site);
-  await page.getByRole('button', { name: "Teacher's words" }).click();
-  await expect(glowing(page)).toHaveCount(0);
-  for (let i = 0; i < 6; i++) await next(page);
-  await expect(page.locator('.tile').first()).toBeVisible();
-  expect(await heard(page)).toBe('');
 });
 
 test('with reduced motion the glow is a steady ring', async ({ page, site }) => {

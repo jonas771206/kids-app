@@ -57,13 +57,11 @@ test('the arrow locks again each time a word is opened', async ({ page, site }) 
   await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'true');
 });
 
-test('turning the iPad or switching pictures keeps the letters already tapped', async ({ page, site }) => {
+test('turning the iPad keeps the letters already tapped', async ({ page, site }) => {
   await openWord(page, site, 'bug');
   await tapLetters(page);
   const { width, height } = page.viewportSize();
   await page.setViewportSize({ width: height, height: width });
-  await page.getByRole('switch', { name: 'Pictures' }).press('Enter');
-  await expect(page.locator('.picture')).toHaveCount(0);
   await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'false');
   await slideTo(page, 3);
   await expect.poll(() => heard(page)).toContain('words/bug.mp3');
@@ -95,25 +93,10 @@ test('sliding to the end says the whole word', async ({ page, site }) => {
   await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3');
 });
 
-test('tapping the picture says the word', async ({ page, site }) => {
-  await openWord(page, site, 'bug');
-  await page.getByRole('button', { name: 'Hear the word' }).click();
-  await expectHeard(page, 'words/bug.mp3');
-});
-
 test('a word without a picture shows no picture area', async ({ page, site }) => {
   await openWord(page, site, 'red');
   await expect(page.locator('.picture')).toHaveCount(0);
   await expect(page.locator('.word')).toBeVisible();
-});
-
-test('the picture switch hides pictures and is remembered', async ({ page, site }) => {
-  await openWord(page, site, 'bug');
-  await expect(page.locator('.picture')).toBeVisible();
-  await page.getByRole('switch', { name: 'Pictures' }).press('Enter');
-  await expect(page.locator('.picture')).toHaveCount(0);
-  await openWord(page, site, 'hug');
-  await expect(page.locator('.picture')).toHaveCount(0);
 });
 
 test('the app still opens when saved settings are damaged', async ({ page, site }) => {
@@ -122,11 +105,11 @@ test('the app still opens when saved settings are damaged', async ({ page, site 
   await expect(page.locator('.picture')).toBeVisible();
 });
 
-test('back is off on the first word, and next after the last word goes home', async ({ page, site }) => {
+test('back is off on the first word', async ({ page, site }) => {
   await openWord(page, site, 'red');
   await expect(page.getByRole('button', { name: 'Word before' })).toBeDisabled();
-  for (let i = 0; i < 6; i++) await press(page, 'Next word');
-  await expect(page.getByRole('button', { name: "Teacher's words" })).toBeVisible();
+  await press(page, 'Next word');
+  await expect(page.getByRole('button', { name: 'Word before' })).toBeEnabled();
 });
 
 test('leaving a word stops a part that is waiting to be said', async ({ page, site }) => {
@@ -348,11 +331,3 @@ test('two fingers cannot zoom the page', async ({ page, site, browserName }) => 
   expect(await page.evaluate(() => visualViewport.scale)).toBe(1);
 });
 
-test('with an adult, a double tap on the last next leaves the switches alone', async ({ page, site }) => {
-  await openWord(page, site, 'tug');
-  await page.waitForTimeout(600);
-  const b = await page.getByRole('button', { name: 'Next word' }).boundingBox();
-  for (let i = 0; i < 2; i++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(150); }
-  await expect(page.getByRole('switch', { name: 'Pictures' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('switch', { name: 'Practice alone' })).toHaveAttribute('aria-checked', 'false');
-});

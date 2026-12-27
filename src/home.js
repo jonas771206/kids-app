@@ -17,7 +17,5 @@ export function showHome(root, { sets, settings, saving, onPick, onSetting }) {
     el('div', { class: 'tiles' }, ...tiles),
     el('div', { class: 'settings' },
       el('p', { class: 'saving', role: 'status' }, SAVING[saving]),
-      el('div', { class: 'switches' },
-        switchButton('Practice alone', 'child', settings.alone, on => onSetting('alone', on), true),
-        switchButton('Pictures', 'picture', settings.pictures, on => onSetting('pictures', on), true)))));
+      switchButton('Pictures', 'picture', settings.pictures, on => onSetting('pictures', on)))));
 }
