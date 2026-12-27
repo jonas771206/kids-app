@@ -6,7 +6,7 @@
 - [x] Sound and slide rules
 - [x] Tile page and word card
 - [x] Home Screen and offline use
-- [ ] First sounds approved by ear
+- [x] First sounds approved by ear
 - [ ] On the web address
 - [ ] Checked on a real iPad
 
