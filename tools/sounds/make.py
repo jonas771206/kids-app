@@ -43,7 +43,8 @@ END_FOR = dict(tub=0.86, hub=0.78, kit=0.92,  # their last puff was heard as "tu
 START_FOR = dict(hop=0.425, he=LEAD, hen=LEAD, le=0.435, leg=0.435,
                  hid=0.425, hog=0.425, hum=0.47, la=0.455, lap=0.455, led=0.435, lo=0.435, lot=0.435, lump=0.44, grin=0.44, twig=0.44,
                  gla=0.44, gra=0.46, gri=0.46, gru=0.46, cla=0.46, clu=0.46, plu=0.46, lu=0.435, las=0.455, mil=0.44, hun=0.425)  # where first_sound() below gets it wrong
-SPEED_FOR = dict(pen=0.85, bit=0.85, cub=0.85, hum=0.95, hun=0.95, kit=0.82, plop=0.85)
+SPEED_FOR = dict(pen=0.85, bit=0.85, cub=0.85, hum=0.95, hun=0.95, kit=0.82, plop=0.85,
+                 y=0.9)  # slower, the voice says "uh" before it
 MORE_BREATH = {word: (0.09, 1.8) for word in "hop hog hum".split()}  # their first sound was too faint: how long to breathe first, in seconds, and how loudly
 KEEP_HUM = ("pal", "peg", "tot")  # skip_hum() below made these less clear
 F_FOR = "fa fas fast fat fe fed fig fis fist fit fu fun".split()  # the voice hums before their "f", so they get a clean one
@@ -61,7 +62,6 @@ LETTERS = dict(
     o=("hold", "pˈɑt", 0.78, 0.83, 0.45, 0.02, 0.14, 0.85),
     l=("hold", "lllˈɪp", 0.76, 0.85, 0.45, 0.04, 0.12, 0.85),
     w=("hold", "wwwˈɪɡ", 0.63, 0.69, 0.35, 0.04, 0.12, 0.85),
-    y=("hold", "jjjˈæk", 0.78, 0.86, 0.30, 0.04, 0.12, 0.85),
     z=("hold", "zzzˈɪp", 0.90, 0.97, 0.45, 0.04, 0.12, 0.7),
     f=("breath", "fffˈæn", 0.92, 0.99, 0.40, 0.05, 0.14, 0.45),
     m=("hold", "mmmˈæp", 0.69, 0.87, 0.45, 0.04, 0.12, 0.85),
@@ -71,6 +71,7 @@ LETTERS = dict(
     j=("cut", "ɐ ʤˈæm", 0.83, 0.935, None, 0.003, 0.05, 0.7),
     p=("cut", "ɐ pˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
     k=("cut", "ɐ kˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
+    y=("cut", "jˈʌ", 0.41, 0.62, None, 0.02, 0.07, 0.85),  # a glide: held still it turns into "ee", so it keeps a hint of "uh"
 )
 SLOW = 0.65
 
@@ -239,7 +240,7 @@ def blend(name):
 
 def letter(kokoro, name):
     how, spoken, start, end, length, fade_in, fade_out, loud = LETTERS[name]
-    x, _ = kokoro.create(spoken + ".", voice=VOICE, speed=SLOW, is_phonemes=True, trim=False)
+    x, _ = kokoro.create(spoken + ".", voice=VOICE, speed=SPEED_FOR.get(name, SLOW), is_phonemes=True, trim=False)
     x = x.astype(float)
     if how == "hold":
         x = hold(x, start, end, length)

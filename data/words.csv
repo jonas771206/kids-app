@@ -65,12 +65,14 @@ rag,r-a-g,ra rag,rag.webp
 tag,t-a-g,ta tag,tag.webp
 wag,w-a-g,wa wag,wag.webp
 cab,c=k-a-b,ca cab,cab.webp
+yak,y-a-k,ya yak,yak.webp
 mad,m-a-d,ma mad,mad.webp
 bad,b-a-d,ba bad,bad.webp
 had,h-a-d,ha had,
 gap,g-a-p,ga gap,gap.webp
 lab,l-a-b,la lab,lab.webp
 zap,z-a-p,za zap,zap.webp
+yap,y-a-p,ya yap,yap.webp
 sag,s-a-g,sa sag,sag.webp
 gas,g-a-s,ga gas,gas.webp
 tab,t-a-b,ta tab,tab.webp
@@ -124,10 +126,12 @@ fun,f-u-n,fu fun,fun.webp
 bud,b-u-d,bu bud,bud.webp
 rub,r-u-b,ru rub,rub.webp
 hub,h-u-b,hu hub,hub.webp
+yum,y-u-m,yu yum,yum.webp
 sub,s-u-b,su sub,sub.webp
 sum,s-u-m,su sum,sum.webp
 pug,p-u-g,pu pug,pug.webp
 men,m-e-n,me men,men.webp
+yes,y-e-s,ye yes,yes.webp
 peg,p-e-g,pe peg,peg.webp
 den,d-e-n,de den,den.webp
 beg,b-e-g,be beg,beg.webp
@@ -135,6 +139,7 @@ get,g-e-t,ge get,
 let,l-e-t,le let,
 met,m-e-t,me met,met.webp
 set,s-e-t,se set,set.webp
+yet,y-e-t,ye yet,
 fed,f-e-d,fe fed,fed.webp
 led,l-e-d,le led,led.webp
 hem,h-e-m,he hem,hem.webp
