@@ -1,10 +1,10 @@
 // The rules for sliding along the arrow. No screen code.
-// "reach" is how many dots the finger has got to. Dots it has not reached are never heard.
+// "reach" is how many dots the arrow has got to. Dots it has not reached are never heard.
 //
-// Passing a dot plays its letter. When the finger stops, the joined part plays: "bu", then "bug".
+// Passing a dot plays its letter. When the arrow stops, the joined part plays: "bu", then "bug".
 // playLetter(i) and playStop(n) return a promise of 'ended', 'stopped' or 'failed'.
 
-const REST = 550; // ms without a new dot before the finger counts as stopped
+const REST = 550; // ms without moving before the arrow counts as stopped
 
 export function createSlide({ count, playLetter, playStop, stop, onChange, onComplete }) {
   let reach = 0;
@@ -49,6 +49,12 @@ export function createSlide({ count, playLetter, playStop, stop, onChange, onCom
       if (reach) timer = setTimeout(speak, REST);
     },
     move(next) { if (next !== reach) go(next); },
+    // The arrow is still on its way, so it is too early to say the joined part.
+    moving() {
+      if (!reach || said === reach) return;
+      cancel();
+      timer = setTimeout(speak, REST);
+    },
     up: speak,
     reset() {
       cancel();

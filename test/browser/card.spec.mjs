@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, openWord, tapLetters, arrow } from './app.mjs';
+import { test, expect, heard, expectHeard, openWord, tapLetters, arrow, arrive } from './app.mjs';
 
 test('each letter and each dot says that letter', async ({ page, site }) => {
   await openWord(page, site, 'bug');
@@ -20,6 +20,7 @@ const slideTo = async (page, n) => {
   await page.mouse.move(x[0], y);
   await page.mouse.down();
   await page.mouse.move(x[n], y);
+  if (await page.getByRole('slider').getAttribute('aria-disabled') === 'false') await arrive(page, n);
   await page.mouse.up();
 };
 
@@ -42,7 +43,7 @@ test('the arrow stays locked until every letter has been tapped, in any order', 
   await expect(slider).toHaveAttribute('aria-disabled', 'false');
   await expect.poll(() => heard(page)).toMatch(/^letters/);
   await slideTo(page, 3);
-  await expectHeard(page, 'letters/g.mp3 words/bug.mp3');
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3');
 });
 
 test('the arrow locks again each time a word is opened', async ({ page, site }) => {
@@ -89,8 +90,9 @@ test('sliding to the end says the whole word', async ({ page, site }) => {
   await page.mouse.move(x[0], y);
   await page.mouse.down();
   await page.mouse.move(x[3], y);
+  await arrive(page, 3);
   await page.mouse.up();
-  await expectHeard(page, 'letters/g.mp3 words/bug.mp3');
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3');
 });
 
 test('tapping the picture says the word', async ({ page, site }) => {
@@ -134,6 +136,7 @@ test('leaving a word stops a part that is waiting to be said', async ({ page, si
   await page.mouse.move(x[0], y);
   await page.mouse.down();
   await page.mouse.move(x[3], y);
+  await arrive(page, 3);
   await page.mouse.up();
   await page.getByRole('button', { name: 'All words' }).click();
   await page.waitForTimeout(1200);
@@ -152,6 +155,7 @@ test('a second finger or a palm does not disturb the slide', async ({ page, site
   const { x, y } = await arrow(page);
   await finger(page, 'pointerdown', 11, x[0], y);
   await finger(page, 'pointermove', 11, x[2], y);
+  await arrive(page, 2);
   await finger(page, 'pointerdown', 12, x[3], y);
   await finger(page, 'pointermove', 12, x[3], y);
   await finger(page, 'pointerup', 12, x[3], y);
@@ -159,7 +163,7 @@ test('a second finger or a palm does not disturb the slide', async ({ page, site
   await finger(page, 'pointerdown', 13, letter.x + 20, letter.y + 40);
   await expect(page.locator('.letter.reached')).toHaveCount(2);
   await finger(page, 'pointerup', 11, x[2], y);
-  await expectHeard(page, 'letters/u.mp3 stops/bu.mp3');
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 stops/bu.mp3');
 });
 
 test('a slide the iPad interrupts still ends, and the next one works', async ({ page, site }) => {
@@ -168,13 +172,15 @@ test('a slide the iPad interrupts still ends, and the next one works', async ({ 
   const { x, y } = await arrow(page);
   await finger(page, 'pointerdown', 11, x[0], y);
   await finger(page, 'pointermove', 11, x[2], y);
+  await arrive(page, 2);
   await finger(page, 'pointercancel', 11, x[2], y);
-  await expectHeard(page, 'letters/u.mp3 stops/bu.mp3');
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 stops/bu.mp3');
   await heard(page);
   await finger(page, 'pointerdown', 14, x[0], y);
   await finger(page, 'pointermove', 14, x[3], y);
+  await arrive(page, 3);
   await finger(page, 'pointerup', 14, x[3], y);
-  await expectHeard(page, 'letters/g.mp3 words/bug.mp3');
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3');
 });
 
 test('sound comes back after the iPad pauses it', async ({ page, site }) => {
@@ -242,19 +248,63 @@ test('the first touch after a lock can be a slide, even if the sound is frozen',
   await page.mouse.move(x[0], y);
   await page.mouse.down();
   await page.mouse.move(x[3], y);
+  await arrive(page, 3);
   await page.mouse.up();
   await expect.poll(() => heard(page)).toContain('words/bug.mp3');
   expect(await page.evaluate(() => window.testAudio.frozen)).toBeUndefined();
 });
 
-test('where the finger lifts is what counts', async ({ page, site }) => {
+test('a finger that rushes ahead does not hurry the arrow, and every letter is heard', async ({ page, site }) => {
   await openWord(page, site, 'bug');
   await tapLetters(page);
   const { x, y } = await arrow(page);
-  await finger(page, 'pointerdown', 11, x[0], y);
-  await finger(page, 'pointermove', 11, x[2], y);
-  await finger(page, 'pointerup', 11, x[3], y);
-  await expectHeard(page, 'letters/u.mp3 letters/g.mp3 words/bug.mp3');
+  // Notes when each letter was reached, in the page, so that a slow test machine does not matter.
+  await page.evaluate(() => {
+    window.times = [];
+    new MutationObserver(() => {
+      const n = document.querySelectorAll('.letter.reached').length;
+      if (n > window.times.length) window.times.push(performance.now());
+    }).observe(document.querySelector('.word'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.mouse.move(x[0], y);
+  await page.mouse.down();
+  await page.mouse.move(x[3], y);
+  await arrive(page, 3);
+  await page.mouse.up();
+  const [b, u, g] = await page.evaluate(() => window.times);
+  for (const gap of [u - b, g - u]) {
+    expect(gap).toBeGreaterThan(650);
+    expect(gap).toBeLessThan(1500);
+  }
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3'); // no "bu" on the way
+});
+
+test('letting go early stops the arrow there, and only that part is said', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  await tapLetters(page);
+  const { x, y } = await arrow(page);
+  await page.mouse.move(x[0], y);
+  await page.mouse.down();
+  await page.mouse.move(x[3], y);
+  await arrive(page, 2);
+  await page.mouse.up();
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 stops/bu.mp3');
+  await page.waitForTimeout(900);
+  await arrive(page, 2);
+  expect(await heard(page)).not.toContain('letters/g.mp3');
+});
+
+test('sliding back is not slowed down', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  await tapLetters(page);
+  const { x, y } = await arrow(page);
+  await page.mouse.move(x[0], y);
+  await page.mouse.down();
+  await page.mouse.move(x[3], y);
+  await arrive(page, 3);
+  await page.mouse.move(x[1], y);
+  await expect(page.locator('.letter.reached')).toHaveCount(1, { timeout: 300 });
+  await page.mouse.up();
 });
 
 test('holding a letter for a long time says it once', async ({ page, site }) => {
