@@ -8,7 +8,7 @@ const REACHED_AT = 0.4; // how far into a letter the arrow counts as having reac
 const LETTER_MS = 700;  // the least time from one letter to the next, so that each can be heard. Higher is slower.
 const STILL = 8;        // px. Smaller movements than this are a resting finger.
 
-export function showCard(root, { word, position, total, pictures, ground, speaker, tapped = new Set(), onNext, onBack, onHome, onPictures, onSlideComplete = () => {}, onLetter = () => {} }) {
+export function showCard(root, { word, position, total, pictures, alone = false, ground, speaker, tapped = new Set(), onNext, onBack, onHome, onPictures, onSlideComplete = () => {}, onLetter = () => {} }) {
   let finger = null; // the one pointer that drives the slide
   let box = null;    // where the arrow and letters are, measured when a slide starts
   let at = 0;        // where the arrow's circle is
@@ -20,7 +20,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   function onTap(node, act) {
     let handled = false;
     node.addEventListener('pointerdown', e => {
-      if (e.button) return;
+      if (e.button || node.disabled) return; // some browsers send this to a disabled button too
       handled = finger !== null || speaker.ready();
       if (finger === null && handled) act();
     });
@@ -36,10 +36,10 @@ export function showCard(root, { word, position, total, pictures, ground, speake
       slide.reset();
       place(0);
       light(letters[i]);
-      speaker.play(letterSound(part));
+      const sound = speaker.play(letterSound(part));
       tapped.add(i);
       showTapped();
-      onLetter(i);
+      onLetter(i, sound);
     }));
 
   function light(letter) {
@@ -132,25 +132,35 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   addEventListener('resize', reset);
 
   const showPicture = pictures && word.picture;
-  const picture = showPicture && onTap(el('button', { class: 'picture', 'aria-label': 'Hear the word' }, el('img', { src: `./pictures/${word.picture}`, alt: '', draggable: 'false' })), () => {
+  // In practice alone the picture waits, hidden, until the word is built.
+  const picture = showPicture && onTap(el('button', { class: 'picture', disabled: alone, 'aria-label': 'Hear the word' }, el('img', { src: `./pictures/${word.picture}`, alt: '', draggable: 'false' })), () => {
     reset();
     speaker.play(joinedSound(word, word.parts.length));
   });
+
+  const next = el('button', { class: 'round', 'aria-label': 'Next word', onclick: onNext }, icon('next'));
 
   const card = el('section', { class: `card ${showPicture ? '' : 'plain'}`, style: `--ground:${ground}; --letters:${Math.max(3, word.word.length)}` },
     picture || null,
     el('div', { class: 'page' },
       el('div', { class: 'top' },
         el('button', { class: 'round', 'aria-label': 'All words', onclick: onHome }, icon('home')),
-        switchButton('Pictures', 'picture', pictures, onPictures)),
+        alone ? null : switchButton('Pictures', 'picture', pictures, onPictures)),
       el('div', { class: 'middle' }, el('div', { class: 'word', 'data-word': word.word }, ...letters), arrow),
       el('nav', {},
         el('button', { class: 'round', 'aria-label': 'Word before', disabled: position === 0, onclick: onBack }, icon('back')),
         el('div', { class: 'place', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => el('i', { class: i === position ? 'here' : null }))),
-        el('button', { class: 'round', 'aria-label': 'Next word', onclick: onNext }, icon('next')))));
+        next)));
   root.replaceChildren(card);
 
   return {
+    // What to touch next: 'dot0', 'dot1' …, 'arrow' or 'next'.
+    glow(target) {
+      for (const node of card.querySelectorAll('.glow')) node.classList.remove('glow');
+      const node = { arrow: knob, next }[target] ?? letters[Number(target.slice(3))].querySelector('.dot');
+      node.classList.add('glow');
+    },
+    revealPicture() { if (picture) picture.disabled = false; },
     destroy() {
       removeEventListener('resize', reset);
       clearTimeout(lit);

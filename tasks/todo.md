@@ -14,8 +14,9 @@
 
 ## Stage 2: finish the screens
 
-- [ ] All sets and both switches
-- [ ] Practice alone
+- [x] All sets and both switches
+- [x] Practice alone
+- [ ] Tried on the iPad with the kids
 
 ## Stage 3: add the starter words
 
