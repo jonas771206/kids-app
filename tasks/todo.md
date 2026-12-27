@@ -18,7 +18,7 @@
 - [x] Practice alone
 - [x] Tried on the iPad
 - [x] The guided version (glow and voice) is the normal one; no practice-alone switch
-- [ ] Arrow speed chosen by trying it
+- [x] Arrow speed chosen by trying it: 0.3 seconds a letter
 - [ ] Practice with the microphone
 
 ## Stage 3: add the starter words
