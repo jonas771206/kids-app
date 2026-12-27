@@ -29,11 +29,14 @@ LEAD = 0.395  # Kokoro's silence before a word, in seconds
 # How long the vowel of a stop lasts from its loud start. Later, the voice trails off into breath.
 VOWEL = 0.24
 # "hu" drifts towards "ee" sooner. In the others the first sound is as loud as the vowel, so it counts too.
-VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, ra=0.33, li=0.33, ri=0.33, wi=0.33, zi=0.33)
+VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, mo=0.35, no=0.35, ra=0.33, li=0.33, ri=0.33, wi=0.33, zi=0.33)
 BREATHY = "cfhkpst"
-# On its own, this voice says short "i" so close to short "e" that "sit" is heard as "set".
-# Lowering the vowel's main tone by this much fixes it.
-I_SHIFT = 0.3
+# On its own, this voice says short "i" so close to short "e" that "sit" is heard as "set",
+# and short "o" so close to short "u" that "cot" is heard as "cut". Lowering the vowel's main
+# tones fixes it: by how much, fully below which tone (Hz), and not at all 800 Hz above that.
+CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700))
+END = 1.0  # where a whole word ends, in seconds
+END_FOR = dict(hop=0.86)  # its last puff was heard as "hop it"
 
 
 # How each letter sound is made: a word spoken slowly, and the part of it to use (in seconds).
@@ -44,6 +47,7 @@ I_SHIFT = 0.3
 LETTERS = dict(
     a=("hold", "bˈæd", 0.90, 0.98, 0.45, 0.02, 0.14, 0.85),
     i=("hold", "ˈɪ", 0.735, 0.775, 0.45, 0.02, 0.14, 0.85),  # early on, before it drifts towards "e"
+    o=("hold", "pˈɑt", 0.78, 0.83, 0.45, 0.02, 0.14, 0.85),
     l=("hold", "lllˈɪp", 0.76, 0.85, 0.45, 0.04, 0.12, 0.85),
     w=("hold", "wwwˈɪɡ", 0.63, 0.69, 0.35, 0.04, 0.12, 0.85),
     z=("hold", "zzzˈɪp", 0.90, 0.97, 0.45, 0.04, 0.12, 0.7),
@@ -51,6 +55,7 @@ LETTERS = dict(
     m=("hold", "mmmˈæp", 0.69, 0.87, 0.45, 0.04, 0.12, 0.85),
     n=("hold", "nnnˈæp", 0.66, 0.80, 0.45, 0.04, 0.12, 0.85),
     s=("breath", "sssˈæt", 0.82, 0.90, 0.40, 0.05, 0.14, 0.45),
+    j=("cut", "ɐ ʤˈæm", 0.83, 0.935, None, 0.003, 0.05, 0.7),
     p=("cut", "ɐ pˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
     k=("cut", "ɐ kˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
 )
@@ -111,10 +116,10 @@ def put_together(f0, spectrum, breath):
     return pyworld.synthesize(f0, spectrum.copy(order="C"), breath.copy(order="C"), RATE)
 
 
-def clear_i(x):
+def clear_vowel(x, amount, below):
     f0, spectrum, breath = take_apart(x)
     tones = np.linspace(0, RATE / 2, spectrum.shape[1])
-    shifted = tones * (1 + I_SHIFT * np.clip((1800 - tones) / 800, 0, 1))
+    shifted = tones * (1 + amount * np.clip((below + 800 - tones) / 800, 0, 1))
     voiced = np.convolve((f0 > 0).astype(float), np.ones(5) / 5, "same")
     spectrum = np.array([np.exp((1 - v) * np.log(s) + v * np.interp(shifted, tones, np.log(s)))
                          for s, v in zip(spectrum, voiced)])
@@ -166,13 +171,14 @@ def make(kokoro, kind, name):
         x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED, is_phonemes=True, trim=False)
         x = x.astype(float)
         start = int(first_sound(x, name) * RATE)
-        if "i" in name:
-            x = clear_i(x)
+        for vowel in CLEARER:
+            if vowel in name:
+                x = clear_vowel(x, *CLEARER[vowel])
         if kind == "stops":
             end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
             x = fade(x[start:end], 0.004, 0.09)
         else:
-            x = fade(x[start:int(1.0 * RATE)], 0.004, 0.06)
+            x = fade(x[start:int(END_FOR.get(name, END) * RATE)], 0.004, 0.06)
     peak, seconds = abs(x).max(), len(x) / RATE
     if peak < 0.05:
         sys.exit(f"{kind}/{name} is silent")
