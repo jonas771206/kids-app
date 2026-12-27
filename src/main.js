@@ -35,7 +35,7 @@ function home() {
   });
 }
 
-function open(list, at) {
+function open(list, at, tapped = new Set()) {
   card?.destroy();
   speaker.preload(list.flatMap(soundsFor));
   card = showCard(app, {
@@ -45,10 +45,11 @@ function open(list, at) {
     pictures: settings.pictures,
     ground: GROUNDS[at % GROUNDS.length],
     speaker,
+    tapped,
     onNext: () => (at + 1 < list.length ? open(list, at + 1) : home()),
     onBack: () => open(list, at - 1),
     onHome: home,
-    onPictures: on => { change('pictures', on); open(list, at); },
+    onPictures: on => { change('pictures', on); open(list, at, tapped); },
   });
 }
 

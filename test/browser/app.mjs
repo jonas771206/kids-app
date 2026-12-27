@@ -38,6 +38,14 @@ export async function openWord(page, site, word) {
   await heard(page);
 }
 
+// Taps every letter, which is what unlocks the arrow.
+export async function tapLetters(page) {
+  for (const letter of await page.locator('.letter').all()) {
+    await letter.click();
+    await expect.poll(() => heard(page)).toMatch(/^letters\//);
+  }
+}
+
 // Where to put the finger: 0 is the start of the arrow, n is just past letter n.
 export const arrow = page => page.evaluate(() => {
   const r = document.querySelector('.arrow').getBoundingClientRect();

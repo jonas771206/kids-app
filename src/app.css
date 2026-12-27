@@ -50,7 +50,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .middle { place-self: center; font-size: min(calc(118cqw / var(--letters)), calc((100cqh - 350px) / 1.62)); display: grid; gap: 6px; }
 .word { display: flex; justify-content: center; }
 .letter { min-width: 60px; padding: 0 .035em; line-height: 1.22; display: grid; justify-items: center; transition: color .15s ease-out; }
-.dot { width: .17em; height: .17em; min-width: 20px; min-height: 20px; border-radius: 50%; background: currentColor; margin: .09em 0 .06em; transition: transform .15s ease-out; }
+.dot { width: .17em; height: .17em; min-width: 20px; min-height: 20px; border-radius: 50%; border: 5px solid currentColor; margin: .09em 0 .06em; transition: transform .15s ease-out, background .15s ease-out; }
+.letter.tapped .dot { background: currentColor; }
 .letter.lit, .letter.reached { color: var(--hot); }
 .letter.lit .dot, .letter.reached .dot { transform: scale(1.4); }
 .arrow { height: 100px; position: relative; touch-action: none; cursor: grab; }
@@ -58,6 +59,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .arrow .fill { width: 0; background: var(--hot); opacity: 1; }
 .arrow svg { position: absolute; right: -20px; top: 50%; width: 64px; height: 64px; margin-top: -32px; stroke-width: 8; opacity: .5; }
 .knob { position: absolute; left: 0; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: var(--hot); border: 6px solid var(--page); outline: 3px solid var(--ink); }
+.arrow[aria-disabled=true] { cursor: default; }
+.arrow[aria-disabled=true] .knob { background: var(--page); border-color: var(--ink); outline: 0; opacity: .3; }
+.arrow[aria-disabled=true] svg { opacity: .22; }
 .place { display: flex; gap: 12px; }
 .place i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; }
 .place .here { background: currentColor; }

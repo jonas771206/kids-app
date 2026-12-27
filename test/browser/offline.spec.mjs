@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../../scripts/build.mjs';
 import { serve } from '../../scripts/serve.mjs';
-import { arrow, expectHeard, heard, openWord, root } from './app.mjs';
+import { arrow, expectHeard, heard, openWord, root, tapLetters } from './app.mjs';
 
 const READY = 'Ready without internet';
 
@@ -40,6 +40,7 @@ test('works with the internet off once it says so', async ({ page, host }) => {
   await openWord(page, host.url, 'bug');
   await expect(page.locator('.picture img')).toHaveJSProperty('complete', true);
   expect(await page.locator('.picture img').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  await tapLetters(page);
   const { x, y } = await arrow(page);
   await page.mouse.move(x[0], y);
   await page.mouse.down();
