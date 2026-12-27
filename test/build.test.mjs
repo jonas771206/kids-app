@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../scripts/build.mjs';
 
-const HEAD = 'word,set,letters,stops,picture\n';
+const HEAD = 'word,letters,stops,picture\n';
 const hash = s => createHash('sha256').update(s).digest('hex');
 const BUG = ['letters/b.mp3', 'letters/u.mp3', 'letters/g.mp3', 'stops/bu.mp3', 'words/bug.mp3'];
 
 // A tiny project with one word. Each sound's content is its own path.
-async function project(t, { rows = 'bug,u1,b-u-g,bu bug,bug.webp', sounds = BUG } = {}) {
+async function project(t, { rows = 'bug,b-u-g,bu bug,bug.webp', sounds = BUG } = {}) {
   const root = await mkdtemp(path.join(tmpdir(), 'kids-app-'));
   t.after(() => rm(root, { recursive: true }));
   const put = async (file, text) => {
@@ -19,7 +19,6 @@ async function project(t, { rows = 'bug,u1,b-u-g,bu bug,bug.webp', sounds = BUG 
     await writeFile(path.join(root, file), text);
   };
   await put('data/words.csv', HEAD + rows);
-  await put('data/sets.json', JSON.stringify([{ id: 'u1', label: 'u', n: 1 }]));
   await put('data/approved-sounds.json', JSON.stringify(Object.fromEntries(sounds.map(s => [s, hash(s)]))));
   for (const s of sounds) await put('assets/sounds/' + s, s);
   await put('assets/pictures/bug.webp', 'picture');
@@ -27,14 +26,13 @@ async function project(t, { rows = 'bug,u1,b-u-g,bu bug,bug.webp', sounds = BUG 
   return { root, put, run: options => build({ root, out: path.join(root, 'dist'), ...options }) };
 }
 
-test('writes the words, sets and version, and only the files that are used', async t => {
+test('writes the words and version, and only the files that are used', async t => {
   const p = await project(t);
   await p.put('assets/sounds/words/unused.mp3', 'x');
   const { version, files } = await p.run();
   const json = JSON.parse(await readFile(path.join(p.root, 'dist/words.json'), 'utf8'));
   assert.equal(json.version, version);
   assert.equal(json.words[0].word, 'bug');
-  assert.equal(json.sets[0].id, 'u1');
   assert.ok(files.includes('sounds/stops/bu.mp3') && files.includes('pictures/bug.webp') && files.includes('index.html'));
   assert.ok(!files.some(f => f.includes('unused')));
 });
@@ -59,7 +57,7 @@ test('lists every problem at once', async t => {
 });
 
 test('a draft leaves out words that lack a sound and keeps unapproved ones', async t => {
-  const p = await project(t, { rows: 'bug,u1,b-u-g,bu bug,bug.webp\nbut,u1,b-u-t,bu but,' });
+  const p = await project(t, { rows: 'bug,b-u-g,bu bug,bug.webp\nbut,b-u-t,bu but,' });
   await p.put('assets/sounds/words/bug.mp3', 'another recording');
   const { warnings } = await p.run({ draft: true });
   const json = JSON.parse(await readFile(path.join(p.root, 'dist/words.json'), 'utf8'));
@@ -68,24 +66,13 @@ test('a draft leaves out words that lack a sound and keeps unapproved ones', asy
   assert.ok(warnings.length >= 2);
 });
 
-test('refuses more than six words in a set', async t => {
-  const words = ['bab', 'bac', 'bad', 'baf', 'bag', 'bal', 'bam'];
-  const p = await project(t, { rows: words.map(w => `${w},u1,${[...w].join('-')},ba ${w},`).join('\n') });
-  await assert.rejects(p.run(), /set.*more than 6/);
-});
-
-test('refuses a word in an unknown set', async t => {
-  const p = await project(t, { rows: 'bug,zz,b-u-g,bu bug,' });
-  await assert.rejects(p.run(), /bug.*set "zz"/);
-});
-
 test('accepts a word without a picture', async t => {
-  const p = await project(t, { rows: 'bug,u1,b-u-g,bu bug,' });
+  const p = await project(t, { rows: 'bug,b-u-g,bu bug,' });
   await p.run();
 });
 
 test('refuses a named picture that is absent', async t => {
-  const p = await project(t, { rows: 'bug,u1,b-u-g,bu bug,other.webp' });
+  const p = await project(t, { rows: 'bug,b-u-g,bu bug,other.webp' });
   await assert.rejects(p.run(), /missing.*other\.webp/);
 });
 

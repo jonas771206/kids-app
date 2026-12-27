@@ -32,4 +32,4 @@ Not checked: the new words on a real iPad; speech recognition cannot judge singl
 ## Later
 
 - Practice with the microphone, when the children are older
-- The other 161 words on the list
+- Pictures for the 161 words added on 2026-12-27

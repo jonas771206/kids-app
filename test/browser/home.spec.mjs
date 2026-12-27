@@ -41,8 +41,8 @@ test('each start brings six words from the whole library, and none comes back to
     await press(page, 'Home');
   }
   expect(new Set(words).size).toBe(18);
-  const sets = await page.evaluate(async words => (await (await fetch('./words.json')).json()).words.filter(w => words.includes(w.word)).map(w => w.set), words);
-  expect(new Set(sets).size).toBeGreaterThan(3); // mixed
+  const places = await page.evaluate(async words => { const all = (await (await fetch('./words.json')).json()).words.map(w => w.word); return words.map(w => all.indexOf(w)); }, words);
+  expect(Math.max(...places) - Math.min(...places)).toBeGreaterThan(40); // from all over the list
 });
 
 test('the picture switch hides pictures, and is remembered', async ({ page, site }) => {

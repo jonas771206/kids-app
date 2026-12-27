@@ -1,61 +1,222 @@
-word,set,letters,stops,picture
-red,teacher,r-e-d,re red,red.webp
-bed,teacher,b-e-d,be bed,bed.webp
-bug,teacher,b-u-g,bu bug,bug.webp
-hug,teacher,h-u-g,hu hug,hug.webp
-dug,teacher,d-u-g,du dug,dug.webp
-tug,teacher,t-u-g,tu tug,tug.webp
-sad,a1,s-a-d,sa sad,sad.webp
-map,a1,m-a-p,ma map,map.webp
-mat,a1,m-a-t,ma mat,mat.webp
-nap,a1,n-a-p,na nap,nap.webp
-rat,a1,r-a-t,ra rat,rat.webp
-hat,a1,h-a-t,ha hat,hat.webp
-cat,a2,c=k-a-t,ca cat,cat.webp
-cap,a2,c=k-a-p,ca cap,cap.webp
-bat,a2,b-a-t,ba bat,bat.webp
-bag,a2,b-a-g,ba bag,bag.webp
-tap,a2,t-a-p,ta tap,tap.webp
-dad,a2,d-a-d,da dad,dad.webp
-sit,i1,s-i-t,si sit,sit.webp
-lip,i1,l-i-p,li lip,lip.webp
-lid,i1,l-i-d,li lid,lid.webp
-rip,i1,r-i-p,ri rip,rip.webp
-zip,i1,z-i-p,zi zip,zip.webp
-fin,i1,f-i-n,fi fin,fin.webp
-wig,i2,w-i-g,wi wig,wig.webp
-pig,i2,p-i-g,pi pig,pig.webp
-pin,i2,p-i-n,pi pin,pin.webp
-bib,i2,b-i-b,bi bib,bib.webp
-dig,i2,d-i-g,di dig,dig.webp
-kid,i2,k-i-d,ki kid,kid.webp
-mop,o1,m-o-p,mo mop,mop.webp
-mom,o1,m-o-m,mo mom,mom.webp
-nod,o1,n-o-d,no nod,nod.webp
-hop,o1,h-o-p,ho hop,hop.webp
-hot,o1,h-o-t,ho hot,hot.webp
-jog,o1,j-o-g,jo jog,jog.webp
-pot,o2,p-o-t,po pot,pot.webp
-pop,o2,p-o-p,po pop,pop.webp
-top,o2,t-o-p,to top,top.webp
-dot,o2,d-o-t,do dot,dot.webp
-cot,o2,c=k-o-t,co cot,cot.webp
-cob,o2,c=k-o-b,co cob,cob.webp
-mud,u1,m-u-d,mu mud,mud.webp
-nut,u1,n-u-t,nu nut,nut.webp
-run,u1,r-u-n,ru run,run.webp
-sun,u1,s-u-n,su sun,sun.webp
-rug,u2,r-u-g,ru rug,rug.webp
-bus,u2,b-u-s,bu bus,bus.webp
-cup,u2,c=k-u-p,cu cup,cup.webp
-tub,u2,t-u-b,tu tub,tub.webp
-net,e1,n-e-t,ne net,net.webp
-leg,e1,l-e-g,le leg,leg.webp
-wet,e1,w-e-t,we wet,wet.webp
-web,e1,w-e-b,we web,web.webp
-vet,e1,v-e-t,ve vet,vet.webp
-hen,e2,h-e-n,he hen,hen.webp
-jet,e2,j-e-t,je jet,jet.webp
-pen,e2,p-e-n,pe pen,pen.webp
-pet,e2,p-e-t,pe pet,pet.webp
-ten,e2,t-e-n,te ten,ten.webp
+word,letters,stops,picture
+red,r-e-d,re red,red.webp
+bed,b-e-d,be bed,bed.webp
+bug,b-u-g,bu bug,bug.webp
+hug,h-u-g,hu hug,hug.webp
+dug,d-u-g,du dug,dug.webp
+tug,t-u-g,tu tug,tug.webp
+sad,s-a-d,sa sad,sad.webp
+map,m-a-p,ma map,map.webp
+mat,m-a-t,ma mat,mat.webp
+nap,n-a-p,na nap,nap.webp
+rat,r-a-t,ra rat,rat.webp
+hat,h-a-t,ha hat,hat.webp
+cat,c=k-a-t,ca cat,cat.webp
+cap,c=k-a-p,ca cap,cap.webp
+bat,b-a-t,ba bat,bat.webp
+bag,b-a-g,ba bag,bag.webp
+tap,t-a-p,ta tap,tap.webp
+dad,d-a-d,da dad,dad.webp
+sit,s-i-t,si sit,sit.webp
+lip,l-i-p,li lip,lip.webp
+lid,l-i-d,li lid,lid.webp
+rip,r-i-p,ri rip,rip.webp
+zip,z-i-p,zi zip,zip.webp
+fin,f-i-n,fi fin,fin.webp
+wig,w-i-g,wi wig,wig.webp
+pig,p-i-g,pi pig,pig.webp
+pin,p-i-n,pi pin,pin.webp
+bib,b-i-b,bi bib,bib.webp
+dig,d-i-g,di dig,dig.webp
+kid,k-i-d,ki kid,kid.webp
+mop,m-o-p,mo mop,mop.webp
+mom,m-o-m,mo mom,mom.webp
+nod,n-o-d,no nod,nod.webp
+hop,h-o-p,ho hop,hop.webp
+hot,h-o-t,ho hot,hot.webp
+jog,j-o-g,jo jog,jog.webp
+pot,p-o-t,po pot,pot.webp
+pop,p-o-p,po pop,pop.webp
+top,t-o-p,to top,top.webp
+dot,d-o-t,do dot,dot.webp
+cot,c=k-o-t,co cot,cot.webp
+cob,c=k-o-b,co cob,cob.webp
+mud,m-u-d,mu mud,mud.webp
+nut,n-u-t,nu nut,nut.webp
+run,r-u-n,ru run,run.webp
+sun,s-u-n,su sun,sun.webp
+rug,r-u-g,ru rug,rug.webp
+bus,b-u-s,bu bus,bus.webp
+cup,c=k-u-p,cu cup,cup.webp
+tub,t-u-b,tu tub,tub.webp
+net,n-e-t,ne net,net.webp
+leg,l-e-g,le leg,leg.webp
+wet,w-e-t,we wet,wet.webp
+web,w-e-b,we web,web.webp
+vet,v-e-t,ve vet,vet.webp
+hen,h-e-n,he hen,hen.webp
+jet,j-e-t,je jet,jet.webp
+pen,p-e-n,pe pen,pen.webp
+pet,p-e-t,pe pet,pet.webp
+ten,t-e-n,te ten,ten.webp
+lap,l-a-p,la lap,
+pad,p-a-d,pa pad,
+rag,r-a-g,ra rag,
+tag,t-a-g,ta tag,
+wag,w-a-g,wa wag,
+cab,c=k-a-b,ca cab,
+yak,y-a-k,ya yak,
+mad,m-a-d,ma mad,
+bad,b-a-d,ba bad,
+had,h-a-d,ha had,
+gap,g-a-p,ga gap,
+lab,l-a-b,la lab,
+zap,z-a-p,za zap,
+yap,y-a-p,ya yap,
+sag,s-a-g,sa sag,
+gas,g-a-s,ga gas,
+tab,t-a-b,ta tab,
+pal,p-a-l,pa pal,
+pat,p-a-t,pa pat,
+sat,s-a-t,sa sat,
+fat,f-a-t,fa fat,
+big,b-i-g,bi big,
+hip,h-i-p,hi hip,
+win,w-i-n,wi win,
+hid,h-i-d,hi hid,
+bit,b-i-t,bi bit,
+fit,f-i-t,fi fit,
+lit,l-i-t,li lit,
+pit,p-i-t,pi pit,
+kit,k-i-t,ki kit,
+dip,d-i-p,di dip,
+sip,s-i-p,si sip,
+tip,t-i-p,ti tip,
+bin,b-i-n,bi bin,
+did,d-i-d,di did,
+him,h-i-m,hi him,
+rim,r-i-m,ri rim,
+dim,d-i-m,di dim,
+fig,f-i-g,fi fig,
+jig,j-i-g,ji jig,
+rib,r-i-b,ri rib,
+tin,t-i-n,ti tin,
+job,j-o-b,jo job,
+rod,r-o-d,ro rod,
+hog,h-o-g,ho hog,
+got,g-o-t,go got,
+lot,l-o-t,lo lot,
+not,n-o-t,no not,
+rot,r-o-t,ro rot,
+sob,s-o-b,so sob,
+pod,p-o-d,po pod,
+tot,t-o-t,to tot,
+bop,b-o-p,bo bop,
+mug,m-u-g,mu mug,
+hut,h-u-t,hu hut,
+cub,c=k-u-b,cu cub,
+pup,p-u-p,pu pup,
+bun,b-u-n,bu bun,
+jug,j-u-g,ju jug,
+gum,g-u-m,gu gum,
+hum,h-u-m,hu hum,
+cut,c=k-u-t,cu cut,
+but,b-u-t,bu but,
+fun,f-u-n,fu fun,
+bud,b-u-d,bu bud,
+rub,r-u-b,ru rub,
+hub,h-u-b,hu hub,
+yum,y-u-m,yu yum,
+sub,s-u-b,su sub,
+sum,s-u-m,su sum,
+pug,p-u-g,pu pug,
+men,m-e-n,me men,
+yes,y-e-s,ye yes,
+peg,p-e-g,pe peg,
+den,d-e-n,de den,
+beg,b-e-g,be beg,
+get,g-e-t,ge get,
+let,l-e-t,le let,
+met,m-e-t,me met,
+set,s-e-t,se set,
+yet,y-e-t,ye yet,
+fed,f-e-d,fe fed,
+led,l-e-d,le led,
+hem,h-e-m,he hem,
+milk,m-i-l-k,mi mil milk,
+nest,n-e-s-t,ne nes nest,
+tent,t-e-n-t,te ten tent,
+vest,v-e-s-t,ve ves vest,
+belt,b-e-l-t,be bel belt,
+melt,m-e-l-t,me mel melt,
+help,h-e-l-p,he hel help,
+desk,d-e-s-k,de des desk,
+mask,m-a-s-k,ma mas mask,
+fast,f-a-s-t,fa fas fast,
+last,l-a-s-t,la las last,
+gift,g-i-f-t,gi gif gift,
+lift,l-i-f-t,li lif lift,
+pond,p-o-n-d,po pon pond,
+jump,j-u-m-p,ju jum jump,
+bump,b-u-m-p,bu bum bump,
+dump,d-u-m-p,du dum dump,
+lump,l-u-m-p,lu lum lump,
+pump,p-u-m-p,pu pum pump,
+dust,d-u-s-t,du dus dust,
+must,m-u-s-t,mu mus must,
+just,j-u-s-t,ju jus just,
+list,l-i-s-t,li lis list,
+fist,f-i-s-t,fi fis fist,
+mint,m-i-n-t,mi min mint,
+hint,h-i-n-t,hi hin hint,
+sent,s-e-n-t,se sen sent,
+went,w-e-n-t,we wen went,
+bend,b-e-n-d,be ben bend,
+send,s-e-n-d,se sen send,
+best,b-e-s-t,be bes best,
+rest,r-e-s-t,re res rest,
+test,t-e-s-t,te tes test,
+left,l-e-f-t,le lef left,
+silk,s-i-l-k,si sil silk,
+disk,d-i-s-k,di dis disk,
+tusk,t-u-s-k,tu tus tusk,
+raft,r-a-f-t,ra raf raft,
+bulb,b-u-l-b,bu bul bulb,
+hunt,h-u-n-t,hu hun hunt,
+gulp,g-u-l-p,gu gul gulp,
+flag,f-l-a-g,fl fla flag,
+flat,f-l-a-t,fl fla flat,
+flap,f-l-a-p,fl fla flap,
+clap,c=k-l-a-p,cl cla clap,
+club,c=k-l-u-b,cl clu club,
+clip,c=k-l-i-p,cl cli clip,
+crab,c=k-r-a-b,cr cra crab,
+crib,c=k-r-i-b,cr cri crib,
+glad,g-l-a-d,gl gla glad,
+grab,g-r-a-b,gr gra grab,
+grid,g-r-i-d,gr gri grid,
+grin,g-r-i-n,gr gri grin,
+grub,g-r-u-b,gr gru grub,
+plug,p-l-u-g,pl plu plug,
+plum,p-l-u-m,pl plu plum,
+plop,p-l-o-p,pl plo plop,
+plus,p-l-u-s,pl plu plus,
+sled,s-l-e-d,sl sle sled,
+slid,s-l-i-d,sl sli slid,
+slip,s-l-i-p,sl sli slip,
+slug,s-l-u-g,sl slu slug,
+snap,s-n-a-p,sn sna snap,
+snug,s-n-u-g,sn snu snug,
+snip,s-n-i-p,sn sni snip,
+spot,s-p-o-t,sp spo spot,
+spin,s-p-i-n,sp spi spin,
+spun,s-p-u-n,sp spu spun,
+stop,s-t-o-p,st sto stop,
+step,s-t-e-p,st ste step,
+stem,s-t-e-m,st ste stem,
+skip,s-k-i-p,sk ski skip,
+skin,s-k-i-n,sk ski skin,
+swim,s-w-i-m,sw swi swim,
+twig,t-w-i-g,tw twi twig,
+twin,t-w-i-n,tw twi twin,
+smog,s-m-o-g,sm smo smog,

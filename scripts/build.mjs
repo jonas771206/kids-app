@@ -7,7 +7,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseWords, soundsFor } from '../src/words.js';
 
-const WORDS_IN_A_SET = 6;
 const sha = data => createHash('sha256').update(data).digest('hex');
 const readIfThere = file => readFile(file).catch(e => { if (e.code === 'ENOENT') return null; throw e; });
 
@@ -18,17 +17,11 @@ async function filesUnder(dir) {
 
 export async function build({ root, out, draft = false }) {
   const data = name => readFile(path.join(root, 'data', name), 'utf8');
-  const sets = JSON.parse(await data('sets.json'));
   const approved = JSON.parse(await data('approved-sounds.json'));
   const problems = [];
   const dist = new Map(); // path in dist -> contents
 
   let words = parseWords(await data('words.csv'));
-  for (const w of words) if (!sets.some(s => s.id === w.set)) problems.push(`"${w.word}" is in an unknown set "${w.set}"`);
-  for (const s of sets) {
-    if (words.filter(w => w.set === s.id).length > WORDS_IN_A_SET) problems.push(`set "${s.id}" has more than ${WORDS_IN_A_SET} words`);
-  }
-
   const voice = (await filesUnder(path.join(root, 'assets/sounds/voice'))).map(f => `voice/${f}`);
   const missing = new Set();
   for (const sound of new Set([...words.flatMap(soundsFor), ...voice])) {
@@ -50,10 +43,10 @@ export async function build({ root, out, draft = false }) {
   for (const file of await filesUnder(path.join(root, 'src'))) dist.set(file, await readFile(path.join(root, 'src', file)));
   for (const file of await filesUnder(path.join(root, 'assets/icons'))) dist.set(`icons/${file}`, await readFile(path.join(root, 'assets/icons', file)));
 
-  const list = JSON.stringify({ sets, words });
+  const list = JSON.stringify({ words });
   const files = [...dist.keys()].sort();
   const version = sha(files.map(f => `${f} ${sha(dist.get(f))}\n`).join('') + list).slice(0, 12);
-  dist.set('words.json', JSON.stringify({ version, draft, sets, words }));
+  dist.set('words.json', JSON.stringify({ version, draft, words }));
   files.push('words.json');
   const worker = dist.get('sw.js');
   if (worker) {

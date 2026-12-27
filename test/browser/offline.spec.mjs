@@ -143,38 +143,54 @@ test('has what the Home Screen needs', async ({ page, host }) => {
   expect(icon).toBe('image/png');
 });
 
-// Every word on the list, one test for each set. The screen's shape makes no difference here, so once is enough.
+// The screen's shape makes no difference to these, so once is enough.
 // What should be heard is worked out here from the list, not with the app's own rules, so that a wrong rule shows.
 const words = (await readFile(path.join(root, 'data/words.csv'), 'utf8')).trim().split('\n').slice(1).map(row => {
-  const [word, set, dots] = row.split(',');
+  const [word, dots] = row.split(',');
   const letters = dots.split('-').map(dot => `letters/${dot.split('=').at(-1)}.mp3`);
-  return { word, set, letters, start: `stops/${word.slice(0, 2)}.mp3`, whole: `words/${word}.mp3` };
+  const joined = letters.slice(1).map((_, i) => (i + 2 === word.length ? `words/${word}.mp3` : `stops/${word.slice(0, i + 2)}.mp3`));
+  return { word, letters, joined };
 });
-const sets = JSON.parse(await readFile(path.join(root, 'data/sets.json'), 'utf8'));
 
 test.describe('without internet', () => {
   test.describe.configure({ mode: 'parallel' });
-  for (const { id } of sets) {
-    test(`every word in ${id} says its own sounds`, async ({ page, host, viewport }) => {
-      test.skip(viewport.width < viewport.height, 'checked in landscape');
+  test.beforeEach(({ viewport }) => test.skip(viewport.width < viewport.height, 'checked in landscape'));
+
+  test('every word has all its own sounds', async ({ page, host }) => {
+    await page.goto(host.url);
+    await expect(page.getByText(READY)).toBeVisible();
+    await host.turnOff();
+    await page.goto(host.url);
+    const found = await page.evaluate(async () => {
+      const { soundsFor } = await import('./words.js');
+      const { words } = await (await fetch('./words.json')).json();
+      const size = {};
+      for (const sound of new Set(words.flatMap(soundsFor))) size[sound] = (await (await fetch(`./sounds/${sound}`)).arrayBuffer()).byteLength;
+      return words.map(w => ({ word: w.word, sounds: soundsFor(w), silent: soundsFor(w).filter(s => !(size[s] > 1000)) }));
+    });
+    expect(found).toEqual(words.map(w => ({ word: w.word, sounds: [...w.letters, ...w.joined], silent: [] })));
+  });
+
+  // Every shape of word, by hand.
+  for (const mine of [['cat', 'yes', 'job', 'hum', 'web', 'lot'], ['milk', 'jump', 'tent', 'flag', 'stop', 'crab']]) {
+    test(`${mine.join(', ')} say their own sounds`, async ({ page, host }) => {
       test.setTimeout(90_000);
-      const mine = words.filter(w => w.set === id);
       await inOrder(page);
-      await page.addInitScript(id => { // only this set's words, still read from what the app saved
+      await page.addInitScript(mine => { // only these words, still read from what the app saved
         const real = window.fetch;
         window.fetch = async (...asked) => {
           const answer = await real(...asked);
           if (!String(asked[0]).endsWith('words.json')) return answer;
           const list = await answer.json();
-          return Response.json({ ...list, words: list.words.filter(w => w.set === id) });
+          return Response.json({ ...list, words: mine.map(word => list.words.find(w => w.word === word)) });
         };
-      }, id);
+      }, mine);
       await page.goto(host.url);
       await expect(page.getByText(READY)).toBeVisible();
       await host.turnOff();
       await page.goto(host.url);
       await page.getByRole('button', { name: 'Start' }).click();
-      for (const { word, letters, start, whole } of mine) {
+      for (const { word, letters, joined } of mine.map(word => words.find(w => w.word === word))) {
         await expect(page.locator('.word')).toHaveAttribute('data-word', word);
         for (const [i, sound] of letters.entries()) {
           await heard(page);
@@ -182,16 +198,16 @@ test.describe('without internet', () => {
           await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain(sound);
         }
         // The first word also says "Now slide", which must be over before the slide is listened to.
-        if (word === mine[0].word) await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain('voice/slide.mp3');
-        for (const [stop, joined] of [[2, start], [3, whole]]) {
+        if (word === mine[0]) await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain('voice/slide.mp3');
+        for (const [i, sound] of joined.entries()) {
           const { x, y } = await arrow(page);
           await page.mouse.move(x[0], y);
           await heard(page);
           await page.mouse.down();
-          await page.mouse.move(x[stop], y);
-          await arrive(page, stop);
+          await page.mouse.move(x[i + 2], y);
+          await arrive(page, i + 2);
           await page.mouse.up();
-          await expectHeard(page, [...letters.slice(0, stop), joined].join(' '));
+          await expectHeard(page, [...letters.slice(0, i + 2), sound].join(' '));
         }
         await press(page, 'Next word');
       }
