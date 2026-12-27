@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, openWord, tapLetters, arrow, arrive } from './app.mjs';
+import { test, expect, heard, expectHeard, openWord, tapLetters, arrow, arrive, press } from './app.mjs';
 
 test('each letter and each dot says that letter', async ({ page, site }) => {
   await openWord(page, site, 'bug');
@@ -50,9 +50,9 @@ test('the arrow locks again each time a word is opened', async ({ page, site }) 
   await openWord(page, site, 'bug');
   await tapLetters(page);
   await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'false');
-  await page.getByRole('button', { name: 'Next word' }).click();
+  await press(page, 'Next word');
   await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'true');
-  await page.getByRole('button', { name: 'Word before' }).click();
+  await press(page, 'Word before');
   await expect(page.locator('.word')).toHaveAttribute('data-word', 'bug');
   await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'true');
 });
@@ -62,7 +62,7 @@ test('turning the iPad or switching pictures keeps the letters already tapped', 
   await tapLetters(page);
   const { width, height } = page.viewportSize();
   await page.setViewportSize({ width: height, height: width });
-  await page.getByRole('switch', { name: 'Pictures' }).click();
+  await page.getByRole('switch', { name: 'Pictures' }).press('Enter');
   await expect(page.locator('.picture')).toHaveCount(0);
   await expect(page.getByRole('slider')).toHaveAttribute('aria-disabled', 'false');
   await slideTo(page, 3);
@@ -110,7 +110,7 @@ test('a word without a picture shows no picture area', async ({ page, site }) =>
 test('the picture switch hides pictures and is remembered', async ({ page, site }) => {
   await openWord(page, site, 'bug');
   await expect(page.locator('.picture')).toBeVisible();
-  await page.getByRole('switch', { name: 'Pictures' }).click();
+  await page.getByRole('switch', { name: 'Pictures' }).press('Enter');
   await expect(page.locator('.picture')).toHaveCount(0);
   await openWord(page, site, 'hug');
   await expect(page.locator('.picture')).toHaveCount(0);
@@ -125,7 +125,7 @@ test('the app still opens when saved settings are damaged', async ({ page, site 
 test('back is off on the first word, and next after the last word goes home', async ({ page, site }) => {
   await openWord(page, site, 'red');
   await expect(page.getByRole('button', { name: 'Word before' })).toBeDisabled();
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Next word' }).click();
+  for (let i = 0; i < 6; i++) await press(page, 'Next word');
   await expect(page.getByRole('button', { name: "Teacher's words" })).toBeVisible();
 });
 
@@ -138,7 +138,7 @@ test('leaving a word stops a part that is waiting to be said', async ({ page, si
   await page.mouse.move(x[3], y);
   await arrive(page, 3);
   await page.mouse.up();
-  await page.getByRole('button', { name: 'All words' }).click();
+  await press(page, 'All words');
   await page.waitForTimeout(1200);
   expect(await heard(page)).not.toContain('words/bug.mp3');
 });
@@ -346,4 +346,13 @@ test('two fingers cannot zoom the page', async ({ page, site, browserName }) => 
   for (let d = 60; d <= 240; d += 20) await touch('touchMove', d);
   await touch('touchEnd');
   expect(await page.evaluate(() => visualViewport.scale)).toBe(1);
+});
+
+test('with an adult, a double tap on the last next leaves the switches alone', async ({ page, site }) => {
+  await openWord(page, site, 'tug');
+  await page.waitForTimeout(600);
+  const b = await page.getByRole('button', { name: 'Next word' }).boundingBox();
+  for (let i = 0; i < 2; i++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(150); }
+  await expect(page.getByRole('switch', { name: 'Pictures' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('switch', { name: 'Practice alone' })).toHaveAttribute('aria-checked', 'false');
 });

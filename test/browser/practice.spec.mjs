@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, arrow, arrive } from './app.mjs';
+import { test, expect, heard, expectHeard, arrow, arrive, press } from './app.mjs';
 
 // Opens the teacher's words with practice alone switched on.
 async function start(page, site, { pictures = true } = {}) {
@@ -6,7 +6,7 @@ async function start(page, site, { pictures = true } = {}) {
   await page.goto(site);
   await page.getByRole('button', { name: "Teacher's words" }).click();
 }
-const next = page => page.getByRole('button', { name: 'Next word' }).click();
+const next = page => press(page, 'Next word');
 const glowing = page => page.locator('.glow');
 const tap = async (page, i) => { await page.locator('.letter').nth(i).click(); await expect.poll(() => heard(page)).toMatch(/^letters\//); };
 async function slide(page) {
@@ -71,7 +71,7 @@ test('later words are not announced', async ({ page, site }) => {
   expect(await heard(page)).toBe('');
 });
 
-test('the reminder comes after 8 quiet seconds, and stops when the word is left', async ({ page, site }) => {
+test('the reminder comes after 8 quiet seconds, and is not heard once the word is left', async ({ page, site }) => {
   await page.clock.install();
   await start(page, site);
   await next(page);
@@ -82,7 +82,7 @@ test('the reminder comes after 8 quiet seconds, and stops when the word is left'
   await expectHeard(page, 'voice/tap.mp3');
   await heard(page);
   await next(page);
-  await page.getByRole('button', { name: 'All words' }).click();
+  await press(page, 'All words');
   await page.clock.runFor(20000);
   await page.waitForTimeout(300);
   expect(await heard(page)).toBe('');
@@ -101,7 +101,7 @@ test('the ending shows every word, with pictures even when they are off, and say
   await expect(page.locator('.prize')).toHaveCount(6);
   await expect(page.locator('.prize img')).toHaveCount(3);
   await expect(page.locator('.prize', { hasText: 'red' })).toBeVisible();
-  await page.getByRole('button', { name: 'hug' }).click();
+  await press(page, 'hug');
   await expectHeard(page, 'words/hug.mp3');
   const { width, height } = page.viewportSize();
   for (const b of await page.locator('.ending button').all()) {
@@ -110,14 +110,50 @@ test('the ending shows every word, with pictures even when they are off, and say
   }
 });
 
+test('a double tap on next does not skip a word, or the ending', async ({ page, site }) => {
+  await start(page, site);
+  const twice = async () => {
+    const b = await page.getByRole('button', { name: 'Next word' }).boundingBox();
+    const at = [b.x + b.width / 2, b.y + b.height / 2];
+    await page.mouse.click(...at);
+    await page.waitForTimeout(150);
+    await page.mouse.click(...at);
+    await page.waitForTimeout(500);
+  };
+  await page.waitForTimeout(500);
+  for (const word of ['bed', 'bug', 'hug', 'dug', 'tug']) {
+    await twice();
+    await expect(page.locator('.word')).toHaveAttribute('data-word', word);
+  }
+  await heard(page);
+  for (const i of [0, 1, 2]) await tap(page, i); // the last word is built, as a child would
+  await slide(page);
+  await expect(page.locator('button.glow')).toBeVisible();
+  await twice();
+  await expect(page.locator('.ending')).toBeVisible();
+});
+
+test('the reminder still comes when a slide or a turn of the iPad cut the last letter off', async ({ page, site }) => {
+  await page.clock.install();
+  await start(page, site);
+  await next(page);
+  await expect(page.locator('.word')).toHaveAttribute('data-word', 'bed');
+  await page.locator('.letter').first().click();
+  await page.evaluate(() => dispatchEvent(new Event('resize'))); // cuts the letter off
+  await page.clock.runFor(300);
+  await heard(page);
+  await page.clock.runFor(8000);
+  await expectHeard(page, 'voice/tap.mp3');
+});
+
 test('from the ending, the set can be done again, or left', async ({ page, site }) => {
   await start(page, site);
   await toTheEnd(page);
-  await page.getByRole('button', { name: 'Again' }).click();
+  await press(page, 'Again');
   await expect(page.locator('.word')).toHaveAttribute('data-word', 'red');
   await expectHeard(page, 'voice/tap.mp3');
   await toTheEnd(page);
-  await page.getByRole('button', { name: 'All words' }).click();
+  await press(page, 'All words');
   await expect(page.locator('.tile').first()).toBeVisible();
 });
 

@@ -28,6 +28,15 @@ function change(name, value) {
   saveSettings(settings);
 }
 
+// Small children often tap twice. For a moment after a new page opens, the second tap must not press what is there now.
+const SETTLE = 500; // ms
+let opened = -SETTLE;
+const turn = act => (...args) => { opened = performance.now(); act(...args); };
+addEventListener('click', e => {
+  const touched = e.detail > 0; // a keyboard does not tap twice
+  if (touched && performance.now() - opened < SETTLE && e.target.closest('button:not(.letter, .picture)')) e.stopPropagation();
+}, { capture: true });
+
 function close() {
   practice?.stop();
   card?.destroy();
@@ -40,7 +49,7 @@ function home() {
     sets: sets.filter(s => words.some(w => w.set === s.id)),
     settings,
     saving,
-    onPick: id => { change('lastSet', id); open(words.filter(w => w.set === id), 0); },
+    onPick: turn(id => { change('lastSet', id); open(words.filter(w => w.set === id), 0); }),
     onSetting: (name, value) => { change(name, value); home(); },
   });
 }
@@ -59,11 +68,15 @@ function open(list, at, tapped = new Set()) {
     ground: GROUNDS[at % GROUNDS.length],
     speaker,
     tapped,
-    onNext: () => (at + 1 < list.length ? open(list, at + 1) : alone ? ending(list) : home()),
-    onBack: () => open(list, at - 1),
-    onHome: home,
+    onNext: turn(() => (at + 1 < list.length ? open(list, at + 1) : alone ? ending(list) : home())),
+    onBack: turn(() => open(list, at - 1)),
+    onHome: turn(home),
     onPictures: on => { change('pictures', on); open(list, at, tapped); },
-    onLetter: (i, sound) => { letter = sound; practice?.letter(i); },
+    onLetter: (i, sound) => {
+      letter = sound;
+      sound.then(() => { if (letter === sound) letter = null; });
+      practice?.letter(i);
+    },
     onSlideComplete: () => practice?.slideComplete(),
   });
   if (!alone) return;
@@ -83,7 +96,7 @@ function open(list, at, tapped = new Set()) {
 
 function ending(list) {
   close();
-  card = showEnding(app, { words: list, grounds: GROUNDS, speaker, onAgain: () => open(list, 0), onHome: home });
+  card = showEnding(app, { words: list, grounds: GROUNDS, speaker, onAgain: turn(() => open(list, 0)), onHome: turn(home) });
 }
 
 // iPads allow sound only from the end of a touch, so every one of them wakes it.

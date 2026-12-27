@@ -31,10 +31,13 @@ export const test = base.extend({
 export const heard = page => page.evaluate(() => { const s = document.body.dataset.played ?? ''; document.body.dataset.played = ''; return s.trim(); });
 export const expectHeard = (page, sounds) => expect.poll(() => page.evaluate(() => (document.body.dataset.played ?? '').trim())).toBe(sounds);
 
+// Presses a button from the keyboard, which does not have to wait until a new page has settled.
+export const press = (page, name) => page.getByRole('button', { name }).press('Enter');
+
 export async function openWord(page, site, word) {
   await page.goto(site);
   await page.getByRole('button', { name: "Teacher's words" }).click();
-  while (await page.locator('.word').getAttribute('data-word') !== word) await page.getByRole('button', { name: 'Next word' }).click();
+  while (await page.locator('.word').getAttribute('data-word') !== word) await press(page, 'Next word');
   await heard(page);
 }
 

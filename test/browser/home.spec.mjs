@@ -1,4 +1,4 @@
-import { test, expect, openWord } from './app.mjs';
+import { test, expect, openWord, press } from './app.mjs';
 
 // Eleven full sets, with made-up words, as the page will look when all the starter words are in.
 const IDS = ['teacher', 'a1', 'a2', 'i1', 'i2', 'o1', 'o2', 'u1', 'u2', 'e1', 'e2'];
@@ -16,7 +16,8 @@ test('eleven tiles show in order, and all fit without scrolling', async ({ page,
   const size = page.viewportSize();
   const mini = size.width > size.height ? { width: 1133, height: 700 } : { width: 744, height: 1089 };
   await openFull(page, site);
-  for (const { width, height } of [size, mini]) {
+  const old = size.width > size.height ? { width: 1024, height: 748 } : { width: 768, height: 1004 };
+  for (const { width, height } of [size, mini, old]) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('.tile')).toHaveCount(11);
     expect(await page.locator('.tile').evaluateAll(ts => ts.map(t => t.getAttribute('aria-label')))).toEqual(NAMES);
@@ -52,9 +53,9 @@ test('the last set used is outlined, also after closing the app', async ({ page,
   await openFull(page, site);
   await expect(page.locator('.tile[aria-current]')).toHaveCount(0);
   await page.getByRole('button', { name: 'i 2' }).click();
-  await page.getByRole('button', { name: 'All words' }).click();
+  await press(page, 'All words');
   await expect(page.locator('.tile[aria-current]')).toHaveAttribute('aria-label', 'i 2');
-  await page.getByRole('button', { name: "Teacher's words" }).click();
+  await press(page, "Teacher's words");
   await page.unrouteAll();
   await page.goto(site);
   await expect(page.locator('.tile[aria-current]')).toHaveAttribute('aria-label', "Teacher's words");
