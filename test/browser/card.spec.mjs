@@ -294,6 +294,23 @@ test('letting go early stops the arrow there, and only that part is said', async
   expect(await heard(page)).not.toContain('letters/g.mp3');
 });
 
+test('a new slide from the start begins at the start, however quickly the finger moves on', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  await tapLetters(page);
+  await slideTo(page, 2);
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 stops/bu.mp3');
+  await heard(page);
+  const { x, y } = await arrow(page);
+  await page.evaluate(([from, to, y]) => { // both within one screen refresh
+    for (const [type, x] of [['pointerdown', from], ['pointermove', to]]) {
+      document.querySelector('.arrow').dispatchEvent(new PointerEvent(type, { pointerId: 21, pointerType: 'touch', button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    }
+  }, [x[0], x[3], y]);
+  await arrive(page, 3);
+  await finger(page, 'pointerup', 21, x[3], y);
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3');
+});
+
 test('sliding back is not slowed down', async ({ page, site }) => {
   await openWord(page, site, 'bug');
   await tapLetters(page);

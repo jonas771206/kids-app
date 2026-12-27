@@ -105,6 +105,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
     light(null);
     measure();
     aim(e);
+    place(Math.min(at, target)); // starting further back is not slowed down
     slide.down(reached());
     glide();
   });
