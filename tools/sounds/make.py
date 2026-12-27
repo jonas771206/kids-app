@@ -29,14 +29,17 @@ LEAD = 0.395  # Kokoro's silence before a word, in seconds
 # How long the vowel of a stop lasts from its loud start. Later, the voice trails off into breath.
 VOWEL = 0.24
 # "hu" drifts towards "ee" sooner. In the others the first sound is as loud as the vowel, so it counts too.
-VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, mo=0.35, no=0.35, ra=0.33, li=0.33, ri=0.33, wi=0.33, zi=0.33)
+VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, mo=0.35, no=0.35, mu=0.35, nu=0.35, ne=0.35, ra=0.33, li=0.33, ri=0.33, wi=0.33, zi=0.33,
+                 ru=0.33, le=0.33, we=0.33, ve=0.33)
 BREATHY = "cfhkpst"
 # On its own, this voice says short "i" so close to short "e" that "sit" is heard as "set",
-# and short "o" so close to short "u" that "cot" is heard as "cut". Lowering the vowel's main
+# and short "o" so close to short "u" that "cot" is heard as "cut". "u" and "e" need a little too. Lowering the vowel's main
 # tones fixes it: by how much, fully below which tone (Hz), and not at all 800 Hz above that.
-CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700))
+CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700), u=(0.12, 1000), e=(0.12, 1000))
 END = 1.0  # where a whole word ends, in seconds
-END_FOR = dict(hop=0.86)  # its last puff was heard as "hop it"
+END_FOR = dict(hop=0.86, cup=0.86, tub=0.86)  # their last puff was heard as "hop it"
+START_FOR = dict(he=LEAD, hen=LEAD, le=0.435, leg=0.435)  # where first_sound() below gets it wrong
+SPEED_FOR = dict(pen=0.85)
 
 
 # How each letter sound is made: a word spoken slowly, and the part of it to use (in seconds).
@@ -55,6 +58,7 @@ LETTERS = dict(
     m=("hold", "mmmˈæp", 0.69, 0.87, 0.45, 0.04, 0.12, 0.85),
     n=("hold", "nnnˈæp", 0.66, 0.80, 0.45, 0.04, 0.12, 0.85),
     s=("breath", "sssˈæt", 0.82, 0.90, 0.40, 0.05, 0.14, 0.45),
+    v=("hold", "vvvˈæn", 0.73, 0.83, 0.45, 0.04, 0.12, 0.8),
     j=("cut", "ɐ ʤˈæm", 0.83, 0.935, None, 0.003, 0.05, 0.7),
     p=("cut", "ɐ pˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
     k=("cut", "ɐ kˈæt", 0.77, 0.90, None, 0.002, 0.07, 0.75),
@@ -82,6 +86,8 @@ def loud_start(x):
 
 def first_sound(x, name):
     """Where to start. Kokoro often hums for a moment before a breathy sound, which would turn "sa" into "uh-sa"."""
+    if name in START_FOR:
+        return START_FOR[name]
     if name[0] not in BREATHY:
         return LEAD
     step = int(0.01 * RATE)
@@ -168,7 +174,7 @@ def make(kokoro, kind, name):
         x, _ = kokoro.create(LINES[name], voice=VOICE, speed=SPEED, lang="en-us")
         x = fade(x.astype(float), 0.004, 0.06)
     else:
-        x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED, is_phonemes=True, trim=False)
+        x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED_FOR.get(name, SPEED), is_phonemes=True, trim=False)
         x = x.astype(float)
         start = int(first_sound(x, name) * RATE)
         for vowel in CLEARER:
