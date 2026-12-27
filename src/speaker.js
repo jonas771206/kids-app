@@ -1,12 +1,14 @@
 // Plays one sound at a time. A new sound always stops the last one.
 export function createSpeaker(base, {
-  audio = new (globalThis.AudioContext ?? globalThis.webkitAudioContext)(),
+  newAudio = () => new (globalThis.AudioContext ?? globalThis.webkitAudioContext)(),
   fetch = globalThis.fetch.bind(globalThis),
   onPlay = () => {},
 } = {}) {
   // Play even when the iPad is in silent mode, where iPadOS allows it.
   try { navigator.audioSession.type = 'playback'; } catch { /* older iPadOS */ }
 
+  let audio = newAudio();
+  let doubtful = false; // true once the iPad has paused the app
   const loaded = new Map(); // path -> promise of the decoded sound
   let current = null;       // { source, finish }
 
@@ -21,20 +23,33 @@ export function createSpeaker(base, {
     return loaded.get(path);
   }
 
-  // iPads pause audio until a touch, and again after a lock or a call ("interrupted").
-  const wake = () => (audio.state === 'running' ? undefined : audio.resume()?.catch?.(() => {}));
+  const ready = () => audio.state === 'running' && !doubtful;
 
-  function stop() {
+  // Call from the end of a touch: iPads allow sound only from there, and pause it again after a lock or a call.
+  // After such a pause an iPad can say "running" while nothing plays (WebKit bugs 263627 and 276016), so start afresh.
+  function wake() {
+    if (doubtful) {
+      doubtful = false;
+      const old = audio;
+      audio = newAudio();
+      finish('failed'); // not "stopped", so that a slide goes on to the joined part
+      old.close()?.catch?.(() => {});
+    }
+    if (audio.state !== 'running') audio.resume()?.catch?.(() => {});
+  }
+
+  function finish(result) {
     const last = current;
     current = null;
     if (!last) return;
     try { last.source?.stop(); } catch { /* already over */ }
-    last.finish('stopped');
+    last.finish(result);
   }
+  const stop = () => finish('stopped');
 
   function play(path) {
     stop();
-    wake();
+    if (audio.state !== 'running') audio.resume()?.catch?.(() => {});
     return new Promise(finish => {
       const mine = current = { source: null, finish };
       const end = result => { if (current === mine) { current = null; finish(result); } };
@@ -50,5 +65,5 @@ export function createSpeaker(base, {
     });
   }
 
-  return { play, stop, wake, ready: () => audio.state === 'running', preload: paths => { for (const p of paths) load(p).catch(() => {}); } };
+  return { play, stop, wake, ready, paused: () => { doubtful = true; }, preload: paths => { for (const p of paths) load(p).catch(() => {}); } };
 }

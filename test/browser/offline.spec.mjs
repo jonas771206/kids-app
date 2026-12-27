@@ -57,6 +57,23 @@ test('never says ready when a file did not arrive', async ({ page, host }) => {
   await expect(page.getByText(READY)).toHaveCount(0);
 });
 
+test('tries again to save when the internet is back, without being closed', async ({ page, host }) => {
+  const worker = path.join(host.dir, 'sw.js');
+  const good = await readFile(worker, 'utf8');
+  await writeFile(worker, good.replace('words/tug.mp3', 'words/gone.mp3'));
+  await page.goto(host.url);
+  await expect(page.getByText('Not saved yet')).toBeVisible();
+  await writeFile(worker, good);
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  await expect(page.getByText(READY)).toBeVisible();
+});
+
+test('says what to do if the internet drops during the very first opening', async ({ page, host }) => {
+  await page.route('**/words.json', route => route.abort());
+  await page.goto(host.url);
+  await expect(page.getByText('Connect to the internet and open again')).toBeVisible({ timeout: 8000 });
+});
+
 test('an update waits until the app is opened again', async ({ page, host }) => {
   await page.goto(host.url);
   await expect(page.getByText(READY)).toBeVisible();

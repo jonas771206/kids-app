@@ -166,3 +166,56 @@ test('the whole picture is visible', async ({ page, site }) => {
   expect(image.x).toBeGreaterThanOrEqual(panel.x);
   expect(image.x + image.width).toBeLessThanOrEqual(panel.x + panel.width);
 });
+
+test('the first touch after a lock can be a slide, even if the sound is frozen', async ({ page, site }) => {
+  // Acts out an iPad fault: after a lock the audio says it is running, but nothing plays or ends.
+  await page.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() { super(); window.testAudio = this; }
+      createBufferSource() { const s = super.createBufferSource(); if (this.frozen) s.start = () => {}; return s; }
+    };
+  });
+  await openWord(page, site, 'bug');
+  await page.evaluate(() => { window.testAudio.frozen = true; document.dispatchEvent(new Event('visibilitychange')); });
+  const { x, y } = await arrow(page);
+  await page.mouse.move(x[0], y);
+  await page.mouse.down();
+  await page.mouse.move(x[3], y);
+  await page.mouse.up();
+  await expect.poll(() => heard(page)).toContain('words/bug.mp3');
+  expect(await page.evaluate(() => window.testAudio.frozen)).toBeUndefined();
+});
+
+test('where the finger lifts is what counts', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  const { x, y } = await arrow(page);
+  await finger(page, 'pointerdown', 11, x[0], y);
+  await finger(page, 'pointermove', 11, x[2], y);
+  await finger(page, 'pointerup', 11, x[3], y);
+  await expectHeard(page, 'letters/u.mp3 letters/g.mp3 words/bug.mp3');
+});
+
+test('holding a letter for a long time says it once', async ({ page, site }) => {
+  await openWord(page, site, 'bug');
+  const box = await page.locator('.letter').first().boundingBox();
+  await page.mouse.move(box.x + 30, box.y + 60);
+  await page.mouse.down();
+  await page.waitForTimeout(1700);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect(await heard(page)).toBe('letters/b.mp3');
+});
+
+test('two fingers cannot zoom the page', async ({ page, site, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can act out a real pinch');
+  await openWord(page, site, 'bug');
+  const devtools = await page.context().newCDPSession(page);
+  const { width, height } = page.viewportSize();
+  await devtools.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+  const touch = (type, d) => devtools.send('Input.dispatchTouchEvent', { type, touchPoints: d ? [{ x: width / 2 - d, y: height / 2, id: 1 }, { x: width / 2 + d, y: height / 2, id: 2 }] : [] });
+  await touch('touchStart', 40);
+  for (let d = 60; d <= 240; d += 20) await touch('touchMove', d);
+  await touch('touchEnd');
+  expect(await page.evaluate(() => visualViewport.scale)).toBe(1);
+});

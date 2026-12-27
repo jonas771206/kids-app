@@ -8,6 +8,7 @@ class FakeAudio {
   resumes = 0;
   sources = [];
   destination = {};
+  close() { this.state = 'closed'; return Promise.resolve(); }
   resume() { this.resumes++; this.state = 'running'; return Promise.resolve(); }
   decodeAudioData(bytes, done) { done({ bytes }); }
   createBufferSource() {
@@ -18,8 +19,9 @@ class FakeAudio {
 }
 const settle = () => new Promise(r => setImmediate(r));
 function rig(fetchSound = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })) {
-  const audio = new FakeAudio();
-  return { audio, speaker: createSpeaker('./sounds/', { audio, fetch: fetchSound }) };
+  const made = [];
+  const speaker = createSpeaker('./sounds/', { newAudio: () => { made.push(new FakeAudio()); return made.at(-1); }, fetch: fetchSound });
+  return { audio: made[0], made, speaker };
 }
 
 test('plays to the end', async () => {
@@ -74,4 +76,32 @@ test('stop silences a sound that is still loading', async () => {
   await settle();
   assert.equal(await done, 'stopped');
   assert.equal(audio.sources.length, 0);
+});
+
+// After a lock, an iPad can say "running" while its sound is frozen, so the app starts again with fresh audio.
+test('after a pause, the next touch starts fresh audio even if the old one claims to run', async () => {
+  const { made, speaker } = rig();
+  speaker.wake();
+  assert.equal(speaker.ready(), true);
+  speaker.paused();
+  assert.equal(speaker.ready(), false);
+  speaker.wake();
+  assert.equal(made.length, 2);
+  assert.equal(made[0].state, 'closed');
+  assert.equal(speaker.ready(), true);
+  speaker.play('letters/b.mp3');
+  await settle();
+  assert.ok(made[1].sources[0].started);
+  speaker.wake();
+  assert.equal(made.length, 2);
+});
+
+test('a sound stuck in frozen audio counts as failed, so the next one is not left waiting', async () => {
+  const { speaker } = rig();
+  speaker.wake();
+  speaker.paused();
+  const stuck = speaker.play('letters/b.mp3');
+  await settle();
+  speaker.wake();
+  assert.equal(await stuck, 'failed');
 });

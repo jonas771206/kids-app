@@ -54,18 +54,22 @@ function open(list, at) {
 
 // iPads allow sound only from the end of a touch, so every one of them wakes it.
 for (const type of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, speaker.wake, { capture: true, passive: true });
-addEventListener('contextmenu', e => e.preventDefault());
+for (const type of ['contextmenu', 'gesturestart']) addEventListener(type, e => e.preventDefault()); // gesturestart is a pinch
 
 home();
 
-watchSaving(state => {
+const save = () => watchSaving(state => {
   saving = state;
   document.querySelector('.saving')?.replaceChildren(SAVING[state]);
 });
+save();
+addEventListener('online', () => { if (saving === 'failed') save(); });
 
 // Home Screen apps are often only paused, not closed. Coming back to the tiles counts as opening the app again.
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible') return;
+  speaker.paused();
+  if (saving === 'failed') return save();
   if (!card) await useUpdate(() => !card);
   lookForUpdate();
 });

@@ -12,16 +12,15 @@ export function showCard(root, { word, position, total, pictures, ground, speake
 
   // Answers as the finger lands. The very first touch has to wait for the click, because iPads only allow sound then.
   function onTap(node, act) {
-    let handled = -Infinity;
+    let handled = false;
     node.addEventListener('pointerdown', e => {
-      if (e.button || finger !== null || !speaker.ready()) return;
-      handled = e.timeStamp;
-      act();
+      if (e.button) return;
+      handled = finger !== null || speaker.ready();
+      if (finger === null && handled) act();
     });
     node.addEventListener('click', e => {
-      const already = e.detail && e.timeStamp - handled < 1500;
-      handled = -Infinity;
-      if (!already && finger === null) act();
+      if (!(handled && e.detail)) act(); // no detail means a keyboard
+      handled = false;
     });
     return node;
   }
@@ -83,6 +82,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     arrow.addEventListener(type, e => {
       if (e.pointerId !== finger) return;
+      if (type === 'pointerup') follow(e, slide.move); // a quick finger can lift further on than its last move
       finger = null;
       slide.up();
     });
