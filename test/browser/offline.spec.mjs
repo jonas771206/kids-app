@@ -89,6 +89,15 @@ test('an update waits until the app is opened again', async ({ page, host }) => 
   await expect(page.getByRole('button', { name: 'New start' })).toBeVisible();
 });
 
+// Safari otherwise keeps using a file it already has in memory, and mixes the old version with the new one.
+test('saved files are always asked for again, never reused from memory', async ({ page, host }) => {
+  await page.goto(host.url);
+  await expect(page.getByText(READY)).toBeVisible();
+  await page.goto(host.url);
+  const rule = file => page.evaluate(async file => (await fetch(file, { cache: 'no-store' })).headers.get('cache-control'), file);
+  for (const file of ['./', './home.js', './words.json', './app.css']) expect(await rule(file)).toBe('no-cache');
+});
+
 test('coming back to the first page from another app also brings in an update', async ({ page, host }) => {
   await page.goto(host.url);
   await expect(page.getByText(READY)).toBeVisible();
