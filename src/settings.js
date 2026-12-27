@@ -1,5 +1,5 @@
-// The only things the app remembers, on this iPad alone.
-const DEFAULTS = { pictures: true, alone: false, lastSet: '' };
+// The only things the app remembers, kept on this iPad.
+const DEFAULTS = { pictures: true, lastSet: '' };
 
 export function loadSettings() {
   try {

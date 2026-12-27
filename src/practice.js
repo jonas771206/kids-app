@@ -1,4 +1,4 @@
-// The rules for practice alone: what to glow, say and show next. No screen code.
+// The rules that guide a child through a word: what to glow, say and show next. No screen code.
 // The glow marks the first letter not tapped yet, then the arrow, then the next button.
 //
 // say('tap' | 'slide'), glow('dot0' | 'dot1' … | 'arrow' | 'next'), reveal() shows the picture.

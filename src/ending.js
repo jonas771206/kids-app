@@ -1,4 +1,4 @@
-// The page after the last word of practice alone: the whole set at once, as the reward.
+// The page after the last word of a set: the whole set at once, as the reward.
 import { el, icon } from './dom.js';
 import { joinedSound } from './words.js';
 

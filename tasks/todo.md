@@ -16,7 +16,10 @@
 
 - [x] All sets and both switches
 - [x] Practice alone
-- [ ] Tried on the iPad with the kids
+- [x] Tried on the iPad
+- [x] The guided version (glow and voice) is the normal one; no practice-alone switch
+- [ ] Arrow speed chosen by trying it
+- [ ] Practice with the microphone
 
 ## Stage 3: add the starter words
 
