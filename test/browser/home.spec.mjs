@@ -45,6 +45,10 @@ test('tiles never show a picture that gives a word away', async ({ page, site })
 });
 
 test('a set with no finished words does not show', async ({ page, site }) => {
+  await page.route('**/words.json', async route => {
+    const list = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...list, words: list.words.filter(w => w.set === 'teacher') } });
+  });
   await page.goto(site);
   await expect(page.locator('.tile')).toHaveCount(1);
 });
