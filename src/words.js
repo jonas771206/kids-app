@@ -1,4 +1,4 @@
-// Reads the word list. One row per word: word,set,letters,stops,picture
+// Reads the word list. One row per word: word,letters,stops,picture
 //   letters  the letters on each dot, with "=sound" where the sound has another name: c=k-a-t
 //   stops    the joined parts the slide can say, from the second dot on: ca cat
 
@@ -8,7 +8,7 @@ export function parseWords(csv) {
   const seen = new Set();
   return rows.map(row => {
     const cell = Object.fromEntries(row.split(',').map((value, i) => [names[i], value.trim()]));
-    const { word, set } = cell;
+    const { word } = cell;
     if (seen.has(word)) throw new Error(`"${word}" is on the list twice`);
     seen.add(word);
 
@@ -22,7 +22,7 @@ export function parseWords(csv) {
     const expected = parts.slice(1).map((_, i) => parts.slice(0, i + 2).map(p => p.text).join(''));
     if (stops.join(' ') !== expected.join(' ')) throw new Error(`"${word}": the stops should be "${expected.join(' ')}"`);
 
-    return { word, set, parts, stops, picture: cell.picture || null };
+    return { word, parts, stops, picture: cell.picture || null };
   });
 }
 
