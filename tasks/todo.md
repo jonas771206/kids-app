@@ -31,6 +31,5 @@ Not checked: the new words on a real iPad; speech recognition cannot judge singl
 
 ## Later
 
-- Pictures for the 57 words without one (left out for now)
 - Practice with the microphone, when the children are older
 - The other 161 words on the list
