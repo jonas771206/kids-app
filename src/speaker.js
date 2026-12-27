@@ -50,5 +50,5 @@ export function createSpeaker(base, {
     });
   }
 
-  return { play, stop, wake, preload: paths => { for (const p of paths) load(p).catch(() => {}); } };
+  return { play, stop, wake, ready: () => audio.state === 'running', preload: paths => { for (const p of paths) load(p).catch(() => {}); } };
 }

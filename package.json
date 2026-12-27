@@ -2,10 +2,15 @@
   "name": "kids-app",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test 'test/*.test.mjs'",
     "test:browser": "playwright test",
     "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0"
   }
 }

@@ -1,0 +1,63 @@
+@font-face { font-family: Andika; font-weight: 700; src: url(./fonts/andika.woff2) format("woff2"); }
+
+:root { color-scheme: light; --ink: #221c35; --page: #fffdf7; --hot: #e23d2f; --yellow: #ffd23f; --gap: 18px; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--page); color: var(--ink); font: 700 20px/1.25 Andika, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+#app { height: 100%; }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, .arrow:focus-visible { outline: 5px solid #2b6fe0; outline-offset: 3px; border-radius: 16px; }
+svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Shared controls */
+.round { width: 84px; height: 84px; border-radius: 50%; background: var(--ink); color: var(--page); display: grid; place-items: center; transition: transform .15s ease-out; }
+.round:active { transform: scale(.94); }
+.round:disabled { opacity: .25; }
+.round:focus-visible { border-radius: 50%; }
+.round svg { width: 44px; height: 44px; stroke-width: 5; }
+.switch { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 8px; }
+.switch svg { width: 44px; height: 44px; }
+.switch i { width: 76px; height: 44px; border-radius: 22px; background: #8b849d; position: relative; transition: background .15s ease-out; }
+.switch i::after { content: ""; position: absolute; left: 5px; top: 5px; width: 34px; height: 34px; border-radius: 50%; background: #fff; transition: transform .15s ease-out; }
+.switch[aria-checked=true] i { background: #1f8a5b; }
+.switch[aria-checked=true] i::after { transform: translateX(32px); }
+
+/* Tiles */
+.home { height: 100%; background: var(--yellow); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--gap); padding: max(28px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--gap); }
+.tile { width: 240px; height: 180px; background: var(--page); border: 4px solid var(--ink); border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 14px; transition: transform .15s ease-out; }
+.tile:active { transform: scale(.97); }
+.tile b { font-size: 96px; line-height: 1; }
+.tile span { font-size: 32px; }
+.tile svg { height: 74%; stroke-width: 2.5; }
+.settings { display: flex; justify-content: flex-end; gap: 28px; }
+
+/* Word card */
+.card { height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 57fr); }
+.picture { background: var(--ground); position: relative; }
+.picture:focus-visible { outline-offset: -8px; }
+.picture img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+.page { container-type: size; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) 18px; }
+.card.plain { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.card.plain .page { background: var(--ground); padding-left: max(18px, env(safe-area-inset-left)); }
+.top, nav { display: flex; align-items: center; justify-content: space-between; }
+/* The word is as large as fits: by width for its letters, or by the height left over. */
+.middle { place-self: center; font-size: min(calc(118cqw / var(--letters)), calc((100cqh - 350px) / 1.62)); display: grid; gap: 6px; }
+.word { display: flex; justify-content: center; }
+.letter { min-width: 60px; padding: 0 .035em; line-height: 1.22; display: grid; justify-items: center; transition: color .15s ease-out; }
+.dot { width: .17em; height: .17em; min-width: 20px; min-height: 20px; border-radius: 50%; background: currentColor; margin: .09em 0 .06em; transition: transform .15s ease-out; }
+.letter.lit, .letter.reached { color: var(--hot); }
+.letter.lit .dot, .letter.reached .dot { transform: scale(1.4); }
+.arrow { height: 100px; position: relative; touch-action: none; cursor: grab; }
+.arrow i { position: absolute; left: 0; top: 50%; width: 100%; height: 14px; margin-top: -7px; border-radius: 7px; background: currentColor; opacity: .22; }
+.arrow .fill { width: 0; background: var(--hot); opacity: 1; }
+.arrow svg { position: absolute; right: -20px; top: 50%; width: 64px; height: 64px; margin-top: -32px; stroke-width: 8; opacity: .5; }
+.knob { position: absolute; left: 0; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: var(--hot); border: 6px solid var(--page); outline: 3px solid var(--ink); }
+.place { display: flex; gap: 12px; }
+.place i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; }
+.place .here { background: currentColor; }
+
+@media (orientation: portrait) { .card { grid-template: minmax(0, 40fr) minmax(0, 60fr) / minmax(0, 1fr); } }
+@media (max-width: 700px), (max-height: 600px) { .round { width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

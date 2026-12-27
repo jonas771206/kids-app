@@ -1,0 +1,46 @@
+// Shared set-up: builds a draft of the real app once per worker and serves it.
+import { test as base, expect } from '@playwright/test';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from '../../scripts/build.mjs';
+import { serve } from '../../scripts/serve.mjs';
+
+export { expect };
+export const root = fileURLToPath(new URL('../..', import.meta.url));
+
+export const test = base.extend({
+  site: [async ({}, use) => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'kids-app-site-'));
+    await build({ root, out: dir, draft: true });
+    const { server, url } = await serve({ dir });
+    await use(url);
+    server.close();
+  }, { scope: 'worker' }],
+  // Fails any test in which the page reports an error.
+  page: async ({ page }, use) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+
+// The sounds started since the last call.
+export const heard = page => page.evaluate(() => { const s = document.body.dataset.played ?? ''; document.body.dataset.played = ''; return s.trim(); });
+export const expectHeard = (page, sounds) => expect.poll(() => page.evaluate(() => (document.body.dataset.played ?? '').trim())).toBe(sounds);
+
+export async function openWord(page, site, word) {
+  await page.goto(site);
+  await page.getByRole('button', { name: "Teacher's words" }).click();
+  while (await page.locator('.word').getAttribute('data-word') !== word) await page.getByRole('button', { name: 'Next word' }).click();
+  await heard(page);
+}
+
+// Where to put the finger: 0 is the start of the arrow, n is just past letter n.
+export const arrow = page => page.evaluate(() => {
+  const r = document.querySelector('.arrow').getBoundingClientRect();
+  const x = [r.left + 3, ...[...document.querySelectorAll('.letter')].map(l => { const b = l.getBoundingClientRect(); return b.left + b.width * 0.6; })];
+  return { x, y: r.top + r.height / 2 };
+});
