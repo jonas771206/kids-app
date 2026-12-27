@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../../scripts/build.mjs';
 import { serve } from '../../scripts/serve.mjs';
-import { arrow, expectHeard, heard, openWord, root, tapLetters } from './app.mjs';
+import { arrive, arrow, expectHeard, heard, openWord, root, tapLetters } from './app.mjs';
 
 const READY = 'Ready without internet';
 
@@ -45,8 +45,9 @@ test('works with the internet off once it says so', async ({ page, host }) => {
   await page.mouse.move(x[0], y);
   await page.mouse.down();
   await page.mouse.move(x[2], y);
+  await arrive(page, 2);
   await page.mouse.up();
-  await expectHeard(page, 'letters/u.mp3 stops/bu.mp3');
+  await expectHeard(page, 'letters/b.mp3 letters/u.mp3 stops/bu.mp3');
   await heard(page);
   expect(await page.evaluate(() => document.fonts.check('700 20px Andika'))).toBe(true);
 });

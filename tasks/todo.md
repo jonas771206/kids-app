@@ -10,6 +10,7 @@
 - [x] On the web address
 - [x] Checked on a real iPad
 - [x] Arrow locked until every letter has been tapped
+- [x] Top speed for the arrow, so that every letter can be heard
 
 ## Stage 2: finish the screens
 

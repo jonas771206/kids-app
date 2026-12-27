@@ -75,6 +75,24 @@ test('small movements within a letter do not delay the joined part', async () =>
   assert.deepEqual(log, ['L1', 'S2']);
 });
 
+test('while the arrow is still moving, the joined part waits', async () => {
+  const { slide, log, end } = rig();
+  slide.down(0); slide.move(2); await end();
+  for (let i = 0; i < 4; i++) { await tick(300); slide.moving(); }
+  assert.deepEqual(log, ['L1']);
+  await tick(550); await end();
+  assert.deepEqual(log, ['L1', 'S2']);
+  slide.moving(); await tick(1000);
+  assert.deepEqual(log, ['L1', 'S2']); // already said in this pull
+});
+
+test('moving on while a part waits for its letter to end forgets that part', async () => {
+  const { slide, log, end } = rig();
+  slide.down(0); slide.move(2); await tick(600);
+  slide.moving(); await end(); await tick(100);
+  assert.deepEqual(log, ['L1']);
+});
+
 test('sliding back says the shorter part and no letter', async () => {
   const { slide, log, end } = rig();
   slide.down(0); slide.move(3); await end(); await tick(550); await end();

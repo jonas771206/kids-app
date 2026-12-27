@@ -4,11 +4,16 @@ import { el, icon, switchButton } from './dom.js';
 import { createSlide } from './slide.js';
 import { joinedSound, letterSound } from './words.js';
 
-const REACHED_AT = 0.4; // how far into a letter the finger counts as having reached it
+const REACHED_AT = 0.4; // how far into a letter the arrow counts as having reached it
+const LETTER_MS = 700;  // the least time from one letter to the next, so that each can be heard. Higher is slower.
+const STILL = 8;        // px. Smaller movements than this are a resting finger.
 
 export function showCard(root, { word, position, total, pictures, ground, speaker, tapped = new Set(), onNext, onBack, onHome, onPictures, onSlideComplete = () => {}, onLetter = () => {} }) {
   let finger = null; // the one pointer that drives the slide
   let box = null;    // where the arrow and letters are, measured when a slide starts
+  let at = 0;        // where the arrow's circle is
+  let target = 0;    // where the finger is; the circle follows it no faster than box.speed
+  let frame = 0;
   let lit = 0;
 
   // Answers as the finger lands. The very first touch has to wait for the click, because iPads only allow sound then.
@@ -53,7 +58,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
     arrow.setAttribute('aria-disabled', String(locked()));
   }
   showTapped();
-  const place = x => { knob.style.left = fill.style.width = `${x}px`; };
+  const place = x => { at = x; knob.style.left = fill.style.width = `${x}px`; };
 
   const slide = createSlide({
     count: word.parts.length,
@@ -70,13 +75,27 @@ export function showCard(root, { word, position, total, pictures, ground, speake
 
   function measure() {
     const { left, width } = arrow.getBoundingClientRect();
-    box = { left, width, marks: letters.map(l => { const r = l.getBoundingClientRect(); return r.left + r.width * REACHED_AT - left; }) };
+    const marks = letters.map(l => { const r = l.getBoundingClientRect(); return r.left + r.width * REACHED_AT - left; });
+    const gaps = marks.slice(1).map((mark, i) => mark - marks[i]);
+    box = { left, width, marks, speed: Math.min(width, ...gaps) / LETTER_MS };
   }
-  function follow(e, move) {
-    const x = Math.max(0, Math.min(box.width, e.clientX - box.left));
-    place(x);
-    move(box.marks.filter(mark => x >= mark).length);
+  const aim = e => { target = Math.max(0, Math.min(box.width, e.clientX - box.left)); };
+  const reached = () => box.marks.filter(mark => at >= mark).length;
+
+  // Moves the circle towards the finger, once per screen refresh for as long as the finger is down.
+  function glide() {
+    let last = performance.now(), rested = at;
+    const step = now => {
+      const passed = Math.max(0, Math.min(50, now - last)); // a hiccup must not make it jump
+      last = now;
+      place(Math.min(target, at + box.speed * passed)); // going back is not slowed down
+      slide.move(reached());
+      if (Math.abs(at - rested) >= STILL) { rested = at; slide.moving(); }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
   }
+  const letGo = () => { finger = null; cancelAnimationFrame(frame); };
 
   arrow.addEventListener('pointerdown', e => {
     if (e.button || finger !== null || locked()) return;
@@ -85,14 +104,16 @@ export function showCard(root, { word, position, total, pictures, ground, speake
     try { arrow.setPointerCapture(finger); } catch { /* the finger has already gone */ }
     light(null);
     measure();
-    follow(e, slide.down);
+    aim(e);
+    place(Math.min(at, target)); // starting further back is not slowed down
+    slide.down(reached());
+    glide();
   });
-  arrow.addEventListener('pointermove', e => { if (e.pointerId === finger) follow(e, slide.move); });
+  arrow.addEventListener('pointermove', e => { if (e.pointerId === finger) aim(e); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     arrow.addEventListener(type, e => {
       if (e.pointerId !== finger) return;
-      if (type === 'pointerup') follow(e, slide.move); // a quick finger can lift further on than its last move
-      finger = null;
+      letGo(); // the circle stays where it has got to
       slide.up();
     });
   }
@@ -106,7 +127,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
     slide.move(n);
   });
 
-  const reset = () => { finger = null; slide.reset(); place(0); };
+  const reset = () => { letGo(); slide.reset(); place(0); };
   slide.reset();
   addEventListener('resize', reset);
 

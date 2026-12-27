@@ -52,3 +52,6 @@ export const arrow = page => page.evaluate(() => {
   const x = [r.left + 3, ...[...document.querySelectorAll('.letter')].map(l => { const b = l.getBoundingClientRect(); return b.left + b.width * 0.6; })];
   return { x, y: r.top + r.height / 2 };
 });
+
+// The arrow has a top speed, so the circle gets there after the finger. Waits until it has reached n letters.
+export const arrive = (page, n) => expect(page.locator('.letter.reached')).toHaveCount(n);
