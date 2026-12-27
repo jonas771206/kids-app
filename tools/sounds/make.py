@@ -38,8 +38,10 @@ BREATHY = "cfhkpst"
 CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700), u=(0.12, 1000), e=(0.12, 1000))
 END = 1.0  # where a whole word ends, in seconds
 END_FOR = dict(hop=0.86, cup=0.86, tub=0.86)  # their last puff was heard as "hop it"
-START_FOR = dict(he=LEAD, hen=LEAD, le=0.435, leg=0.435)  # where first_sound() below gets it wrong
+START_FOR = dict(hop=0.425, he=LEAD, hen=LEAD, le=0.435, leg=0.435)  # where first_sound() below gets it wrong
 SPEED_FOR = dict(pen=0.85)
+MORE_BREATH = dict(hop=(0.09, 1.8))  # its "h" was too faint: how long to breathe first, in seconds, and how loudly
+SOFT_END = dict(hop=(0.375, -25))  # its last puff was too strong: quieter from when, in seconds, and by how many decibels
 
 
 # How each letter sound is made: a word spoken slowly, and the part of it to use (in seconds).
@@ -133,6 +135,21 @@ def clear_vowel(x, amount, below):
     return y * np.sqrt((x ** 2).sum() / (y ** 2).sum())
 
 
+def add_breath(x, at, length, loud):
+    """Replaces everything before a moment with breath shaped like the sound that follows."""
+    f0, spectrum, breath = take_apart(x)
+    i, frames = int(at / 0.005), int(length / 0.005)
+    puff = np.repeat(spectrum[i:i + 1], frames, 0) * (loud * np.linspace(0.3, 1, frames)[:, None]) ** 2
+    return put_together(np.concatenate([np.zeros(frames), f0[i:]]),
+                        np.concatenate([puff, spectrum[i:]]),
+                        np.concatenate([np.full((frames, breath.shape[1]), 1 - 1e-6), breath[i:]]))
+
+
+def soften_end(x, start, decibels):
+    seconds = np.arange(len(x)) / RATE
+    return x * 10 ** (decibels * np.clip((seconds - start) / 0.015, 0, 1) / 20)
+
+
 def hold(x, start, end, length):
     f0, spectrum, breath = take_apart(x)
     frames = int(length / 0.005)
@@ -184,7 +201,13 @@ def make(kokoro, kind, name):
             end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
             x = fade(x[start:end], 0.004, 0.09)
         else:
-            x = fade(x[start:int(END_FOR.get(name, END) * RATE)], 0.004, 0.06)
+            end = END_FOR.get(name, END)
+            if name in MORE_BREATH:
+                at, (length, loudness) = start / RATE + 0.02, MORE_BREATH[name]
+                x, start, end = add_breath(x, at, length, loudness), 0, end - at + length
+            x = fade(x[start:int(end * RATE)], 0.004, 0.06)
+            if name in SOFT_END:
+                x = soften_end(x, *SOFT_END[name])
     peak, seconds = abs(x).max(), len(x) / RATE
     if peak < 0.05:
         sys.exit(f"{kind}/{name} is silent")
