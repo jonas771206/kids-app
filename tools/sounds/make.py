@@ -29,8 +29,11 @@ LEAD = 0.395  # Kokoro's silence before a word, in seconds
 # How long the vowel of a stop lasts from its loud start. Later, the voice trails off into breath.
 VOWEL = 0.24
 # "hu" drifts towards "ee" sooner. In the others the first sound is as loud as the vowel, so it counts too.
-VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, ra=0.33)
+VOWEL_FOR = dict(hu=0.18, ma=0.35, na=0.35, ra=0.33, li=0.33, ri=0.33, wi=0.33, zi=0.33)
 BREATHY = "cfhkpst"
+# On its own, this voice says short "i" so close to short "e" that "sit" is heard as "set".
+# Lowering the vowel's main tone by this much fixes it.
+I_SHIFT = 0.3
 
 
 # How each letter sound is made: a word spoken slowly, and the part of it to use (in seconds).
@@ -40,6 +43,11 @@ BREATHY = "cfhkpst"
 # Then: length, fade in, fade out, loudness.
 LETTERS = dict(
     a=("hold", "bˈæd", 0.90, 0.98, 0.45, 0.02, 0.14, 0.85),
+    i=("hold", "ˈɪ", 0.735, 0.775, 0.45, 0.02, 0.14, 0.85),  # early on, before it drifts towards "e"
+    l=("hold", "lllˈɪp", 0.76, 0.85, 0.45, 0.04, 0.12, 0.85),
+    w=("hold", "wwwˈɪɡ", 0.63, 0.69, 0.35, 0.04, 0.12, 0.85),
+    z=("hold", "zzzˈɪp", 0.90, 0.97, 0.45, 0.04, 0.12, 0.7),
+    f=("breath", "fffˈæn", 0.92, 0.99, 0.40, 0.05, 0.14, 0.45),
     m=("hold", "mmmˈæp", 0.69, 0.87, 0.45, 0.04, 0.12, 0.85),
     n=("hold", "nnnˈæp", 0.66, 0.80, 0.45, 0.04, 0.12, 0.85),
     s=("breath", "sssˈæt", 0.82, 0.90, 0.40, 0.05, 0.14, 0.45),
@@ -88,12 +96,34 @@ def fade(x, start, end):
     return x
 
 
-def hold(x, start, end, length):
+def take_apart(x):
+    """The voice as pitch, tone colour and breathiness, which can each be changed."""
     import pyworld
 
     x = x.copy(order="C")
     f0, t = pyworld.harvest(x, RATE, f0_floor=90, f0_ceil=400)
-    spectrum, breath = pyworld.cheaptrick(x, f0, t, RATE), pyworld.d4c(x, f0, t, RATE)
+    return f0, pyworld.cheaptrick(x, f0, t, RATE), pyworld.d4c(x, f0, t, RATE)
+
+
+def put_together(f0, spectrum, breath):
+    import pyworld
+
+    return pyworld.synthesize(f0, spectrum.copy(order="C"), breath.copy(order="C"), RATE)
+
+
+def clear_i(x):
+    f0, spectrum, breath = take_apart(x)
+    tones = np.linspace(0, RATE / 2, spectrum.shape[1])
+    shifted = tones * (1 + I_SHIFT * np.clip((1800 - tones) / 800, 0, 1))
+    voiced = np.convolve((f0 > 0).astype(float), np.ones(5) / 5, "same")
+    spectrum = np.array([np.exp((1 - v) * np.log(s) + v * np.interp(shifted, tones, np.log(s)))
+                         for s, v in zip(spectrum, voiced)])
+    y = put_together(f0, spectrum, breath)[:len(x)]
+    return y * np.sqrt((x ** 2).sum() / (y ** 2).sum())
+
+
+def hold(x, start, end, length):
+    f0, spectrum, breath = take_apart(x)
     frames = int(length / 0.005)
     at = np.linspace(start / 0.005, end / 0.005, frames)
     i = np.floor(at).astype(int)
@@ -101,7 +131,7 @@ def hold(x, start, end, length):
     s = np.exp((1 - w) * np.log(spectrum[i]) + w * np.log(spectrum[i + 1]))
     b = (1 - w) * breath[i] + w * breath[i + 1]
     s = s / s.sum(1, keepdims=True) * np.median(s.sum(1))
-    return pyworld.synthesize(np.linspace(215, 175, frames), s.copy(order="C"), b.copy(order="C"), RATE)
+    return put_together(np.linspace(215, 175, frames), s, b)
 
 
 def breath(x, start, end, length):
@@ -136,6 +166,8 @@ def make(kokoro, kind, name):
         x, _ = kokoro.create(phonemes(name) + ".", voice=VOICE, speed=SPEED, is_phonemes=True, trim=False)
         x = x.astype(float)
         start = int(first_sound(x, name) * RATE)
+        if "i" in name:
+            x = clear_i(x)
         if kind == "stops":
             end = start + loud_start(x[start:]) + int(VOWEL_FOR.get(name, VOWEL) * RATE)
             x = fade(x[start:end], 0.004, 0.09)
