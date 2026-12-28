@@ -1,0 +1,69 @@
+// Goes through the app as a child would, and saves what it looks like. WORDS chooses the words, SCREENS where to save.
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { test, expect, heard, inOrder, tapLetters, arrow, arrive, press } from '../browser/app.mjs';
+
+const words = (process.env.WORDS ?? 'red,bed').split(',');
+const out = process.env.SCREENS ?? 'report/screens';
+
+// Playwright's own recorder needs a download that cloud machines refuse, so this keeps the browser's frames instead.
+async function record(page, dir) {
+  await mkdir(dir, { recursive: true });
+  const browser = await page.context().newCDPSession(page);
+  const frames = [];
+  browser.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    frames.push({ data, at: metadata.timestamp });
+    browser.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  await browser.send('Page.startScreencast', { format: 'jpeg', quality: 80 });
+  return async () => {
+    await browser.send('Page.stopScreencast');
+    const lines = await Promise.all(frames.map(async ({ data, at }, i) => {
+      await writeFile(path.join(dir, `${i}.jpg`), Buffer.from(data, 'base64'));
+      return `file ${i}.jpg\nduration ${((frames[i + 1]?.at ?? at + 1) - at).toFixed(3)}`;
+    }));
+    await writeFile(path.join(dir, 'frames.txt'), lines.join('\n'));
+  };
+}
+
+test('tour', async ({ page, site }, info) => {
+  test.setTimeout(120_000);
+  const way = info.project.name.split(' ')[1];
+  await page.route('**/words.json', async route => {
+    const list = await (await route.fetch()).json();
+    const chosen = words.map(w => list.words.find(x => x.word === w)).filter(Boolean);
+    await route.fulfill({ json: { ...list, words: chosen } });
+  });
+  const shot = name => page.screenshot({ path: path.join(out, `${way}-${name}.jpg`), quality: 80, type: 'jpeg' });
+
+  await inOrder(page);
+  await page.goto(site);
+  const stop = way === 'landscape' ? await record(page, path.join(out, 'frames')) : null;
+  await shot('1-start');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.locator('.word')).toHaveAttribute('data-word', words[0]);
+  await page.waitForTimeout(600);
+  await shot('2-word');
+  await heard(page); // the spoken instruction
+  await tapLetters(page);
+  await shot('3-letters-tapped');
+  const { x, y } = await arrow(page);
+  await page.mouse.move(x[0], y);
+  await page.mouse.down();
+  await page.mouse.move(x.at(-1), y);
+  await arrive(page, x.length - 1);
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  await shot('4-word-built');
+  for (const word of words.slice(1)) {
+    await press(page, 'Next word');
+    await expect(page.locator('.word')).toHaveAttribute('data-word', word);
+    await page.waitForTimeout(400);
+    await shot(`5-${word}`);
+  }
+  await press(page, 'Next word');
+  await expect(page.locator('.ending')).toBeVisible();
+  await page.waitForTimeout(400);
+  await shot('6-ending');
+  await stop?.();
+});

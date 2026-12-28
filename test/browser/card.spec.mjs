@@ -116,13 +116,25 @@ test('back is off on the first word', async ({ page, site }) => {
 test('leaving a word stops a part that is waiting to be said', async ({ page, site }) => {
   await openWord(page, site, 'bug');
   await tapLetters(page);
+  // Lets go and leaves inside the page, the moment the last letter is reached. From out here, a slow machine takes
+  // longer than the half second before the word is said.
+  await page.evaluate(() => {
+    const arrow = document.querySelector('.arrow');
+    let finger;
+    arrow.addEventListener('pointerdown', e => { finger = e.pointerId; });
+    new MutationObserver((_, watching) => {
+      if (document.querySelectorAll('.letter.reached').length < 3) return;
+      watching.disconnect();
+      arrow.dispatchEvent(new PointerEvent('pointerup', { pointerId: finger, bubbles: true }));
+      document.querySelector('[aria-label=Home]').click();
+    }).observe(document.querySelector('.word'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
   const { x, y } = await arrow(page);
   await page.mouse.move(x[0], y);
   await page.mouse.down();
   await page.mouse.move(x[3], y);
-  await arrive(page, 3);
+  await expect(page.locator('.home')).toBeVisible();
   await page.mouse.up();
-  await press(page, 'Home');
   await page.waitForTimeout(1200);
   expect(await heard(page)).not.toContain('words/bug.mp3');
 });
