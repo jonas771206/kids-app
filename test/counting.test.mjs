@@ -54,6 +54,15 @@ test('says what to do on the first group, and once more after 8 quiet seconds', 
   assert.deepEqual(log, ['hint', 'hint']);
 });
 
+test('a finger moving or lifting just after the last number does not lose the total', async t => {
+  const { log, counting, later } = group(t);
+  for (const i of [0, 1, 2]) counting.touch(i);
+  await later(100);
+  counting.touched();
+  await later(1000);
+  assert.ok(log.includes('total'));
+});
+
 test('the total still comes if a sound fails', async t => {
   const { log, counting, later } = group(t, { total: 1, sayNumber: async () => 'failed' });
   counting.touch(0);

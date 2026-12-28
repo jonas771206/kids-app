@@ -106,6 +106,11 @@ test('every group from 5 to 10 is large enough to touch, on screen, and clear of
     await toGroup(page, total);
     for (const at of sizes) {
       await page.setViewportSize(at);
+      await page.locator('.number').evaluate((n, total) => { n.textContent = total; }, total);
+      const number = await page.locator('.number').boundingBox();
+      const field = await page.locator('.rows').boundingBox();
+      expect(number.x >= 10 && number.x + number.width <= at.width - 10, `${total} on screen`).toBe(true);
+      expect(number.x >= field.x + field.width + 10 || number.y >= field.y + field.height, `${total} clear of the things`).toBe(true);
       const boxes = await Promise.all((await page.locator('.group button').all()).map(b => b.boundingBox()));
       for (const [i, a] of boxes.entries()) {
         expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(60);

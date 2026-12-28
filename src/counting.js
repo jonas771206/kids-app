@@ -16,8 +16,9 @@ export function createCounting({ total, firstGroup, sayNumber, sayHint, onCount,
   let over = false;
 
   function wait() {
+    if (counted.size === total) return; // the timer now belongs to the total
     clearTimeout(timer);
-    if (!over && !reminded && counted.size < total) timer = setTimeout(() => { reminded = true; sayHint(); }, QUIET);
+    if (!over && !reminded) timer = setTimeout(() => { reminded = true; sayHint(); }, QUIET);
   }
 
   return {
@@ -29,6 +30,7 @@ export function createCounting({ total, firstGroup, sayNumber, sayHint, onCount,
       if (over || counted.has(i)) return;
       counted.add(i);
       const n = counted.size;
+      clearTimeout(timer);
       reminded = false;
       wait();
       onCount(i, n);
