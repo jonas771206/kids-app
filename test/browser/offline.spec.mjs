@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../../scripts/build.mjs';
 import { serve } from '../../scripts/serve.mjs';
-import { arrive, arrow, expectHeard, heard, inOrder, openWord, root, tapLetters, press } from './app.mjs';
+import { arrive, arrow, countThing, expectHeard, heard, inOrder, openWord, root, tapLetters, press } from './app.mjs';
 
 const READY = 'Ready without internet';
 
@@ -50,6 +50,22 @@ test('works with the internet off once it says so', async ({ page, host }) => {
   await expectHeard(page, 'letters/b.mp3 letters/u.mp3 stops/bu.mp3');
   await heard(page);
   expect(await page.evaluate(() => document.fonts.check('700 20px Andika'))).toBe(true);
+});
+
+test('counting works with the internet off', async ({ page, host }) => {
+  await page.goto(host.url);
+  await expect(page.getByText(READY)).toBeVisible();
+  await host.turnOff();
+  await page.goto(host.url);
+  await page.getByRole('button', { name: 'Count' }).click();
+  await page.waitForTimeout(500);
+  expect(await page.locator('.thing img').first().evaluate(i => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
+  await heard(page);
+  for (let i = 0; i < await page.locator('.thing').count(); i++) {
+    await countThing(page, i);
+    await expect.poll(() => heard(page)).toMatch(/^numbers\//);
+  }
+  await expect(page.locator('.number')).not.toHaveText('');
 });
 
 test('never says ready when a file did not arrive', async ({ page, host }) => {

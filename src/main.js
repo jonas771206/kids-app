@@ -1,38 +1,43 @@
 import { showCard } from './card.js';
+import { createCounting, numberSound } from './counting.js';
 import { createDeck } from './deck.js';
 import { showEnding } from './ending.js';
+import { showGroup } from './group.js';
 import { SAVING, showHome } from './home.js';
 import { lookForUpdate, useUpdate, watchSaving } from './offline.js';
 import { createPractice } from './practice.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { createSpeaker } from './speaker.js';
-import { soundsFor } from './words.js';
+import { joinedSound, soundsFor } from './words.js';
 
 const GROUNDS = ['#ffd23f', '#a6def7', '#ffc9d2', '#c9ecb4', '#ffcf9e', '#d9cdf9'];
 
-const WORDS_IN_A_ROUND = 6;
-const VOICE = { tap: 'voice/tap.mp3', slide: 'voice/slide.mp3' };
+const ROUND = 6; // words or groups
+const VOICE = { tap: 'voice/tap.mp3', slide: 'voice/slide.mp3', count: 'voice/count.mp3' };
 
 await useUpdate(); // before anything can be touched
 
 const app = document.getElementById('app');
 const settings = loadSettings();
-const { words } = await (await fetch('./words.json')).json();
+const { words, counting } = await (await fetch('./words.json')).json();
 const speaker = createSpeaker('./sounds/', {
   onPlay: path => { document.body.dataset.played = `${document.body.dataset.played ?? ''}${path} `; },
 });
 const deck = createDeck(words);
-let card = null;     // the word card or the ending page, if one is open
-let practice = null; // the rules guiding the child through that word
+const things = createDeck(counting?.things ?? []);
+const totals = createDeck(counting?.numbers.map((_, i) => i + 1) ?? []);
+let card = null;     // the word card, the group or the ending page, if one is open
+let practice = null; // the rules guiding the child through that word or group
 let saving = 'saving';
 
 // Small children often tap twice. For a moment after a new page opens, the second tap must not press what is there now.
 const SETTLE = 500; // ms
 let opened = -SETTLE;
+const settling = () => performance.now() - opened < SETTLE;
 const turn = act => (...args) => { opened = performance.now(); act(...args); };
 addEventListener('click', e => {
   const touched = e.detail > 0; // a keyboard does not tap twice
-  if (touched && performance.now() - opened < SETTLE && e.target.closest('button:not(.letter, .picture)')) e.stopPropagation();
+  if (touched && settling() && e.target.closest('button:not(.letter, .picture)')) e.stopPropagation();
 }, { capture: true });
 
 function close() {
@@ -47,11 +52,12 @@ function home() {
     settings,
     saving,
     onStart: turn(startRound),
+    onCount: counting && turn(startCounting),
     onSetting: (name, value) => { settings[name] = value; saveSettings(settings); home(); },
   });
 }
 
-function startRound() { open(deck.deal(WORDS_IN_A_ROUND), 0); }
+function startRound() { open(deck.deal(ROUND), 0); }
 
 function open(list, at) {
   close();
@@ -90,7 +96,50 @@ function open(list, at) {
 
 function ending(list) {
   close();
-  card = showEnding(app, { words: list, grounds: GROUNDS, speaker, onMore: turn(startRound), onHome: turn(home) });
+  const prizes = list.map(w => ({ name: w.word, sound: joinedSound(w, w.parts.length), picture: w.picture }));
+  card = showEnding(app, { prizes, grounds: GROUNDS, speaker, more: 'More words', onMore: turn(startRound), onHome: turn(home) });
+}
+
+const soundOf = n => numberSound(counting.numbers[n - 1]);
+
+// Six groups of different things, from small to large.
+function startCounting() {
+  const kinds = things.deal(ROUND);
+  openGroup(totals.deal(ROUND).sort((a, b) => a - b).map((total, i) => ({ total, thing: kinds[i] })), 0);
+}
+
+function openGroup(groups, at) {
+  close();
+  const { total, thing } = groups[at];
+  speaker.preload([...counting.numbers.map(numberSound), VOICE.count]);
+  const shown = card = showGroup(app, {
+    thing,
+    total,
+    position: at,
+    groups: groups.length,
+    ground: GROUNDS[at % GROUNDS.length],
+    speaker,
+    settling,
+    onThing: i => practice?.touch(i),
+    onNext: turn(() => (at + 1 < groups.length ? openGroup(groups, at + 1) : countingEnding(groups))),
+    onBack: turn(() => openGroup(groups, at - 1)),
+    onHome: turn(home),
+  });
+  practice = createCounting({
+    total,
+    firstGroup: at === 0,
+    sayNumber: n => speaker.play(soundOf(n)),
+    sayHint: () => speaker.play(VOICE.count),
+    onCount: shown.count,
+    onTotal: shown.showTotal,
+  });
+  practice.start();
+}
+
+function countingEnding(groups) {
+  close();
+  const prizes = groups.map(({ total }) => ({ name: String(total), sound: soundOf(total) }));
+  card = showEnding(app, { prizes, grounds: GROUNDS, speaker, more: 'More groups', onMore: turn(startCounting), onHome: turn(home) });
 }
 
 // iPads allow sound only from the end of a touch, so every one of them wakes it.

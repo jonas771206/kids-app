@@ -157,7 +157,7 @@ test('from the ending, six other words can be done, or the practice left', async
   await expectHeard(page, 'voice/tap.mp3');
   await toTheEnd(page);
   await press(page, 'Home');
-  await expect(page.locator('.start')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
 });
 
 test('with reduced motion the glow is a steady ring', async ({ page, site }) => {

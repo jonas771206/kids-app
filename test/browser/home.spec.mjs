@@ -2,16 +2,18 @@ import { test, expect, openWord, press } from './app.mjs';
 
 const start = page => page.getByRole('button', { name: 'Start' });
 
-test('one start button, and everything fits without scrolling', async ({ page, site }) => {
+test('one button for words and one for counting, and everything fits without scrolling', async ({ page, site }) => {
   const size = page.viewportSize();
   const wide = size.width > size.height;
   await page.goto(site);
   await page.locator('.saving').evaluate(p => { p.textContent = 'Not saved yet. Connect to the internet and open again.'; }); // the longest message
   for (const [width, height] of [[size.width, size.height], wide ? [1133, 700] : [744, 1089], wide ? [1024, 748] : [768, 1004]]) {
     await page.setViewportSize({ width, height });
-    await expect(page.locator('.home button:not(.switch)')).toHaveCount(1);
-    const big = await start(page).boundingBox();
-    expect(Math.min(big.width, big.height)).toBeGreaterThan(250);
+    await expect(page.locator('.home button:not(.switch)')).toHaveCount(2);
+    for (const name of ['Start', 'Count']) {
+      const big = await page.getByRole('button', { name }).boundingBox();
+      expect(Math.min(big.width, big.height), name).toBeGreaterThan(250);
+    }
     const boxes = await Promise.all((await page.locator('.home button, .saving').all()).map(b => b.boundingBox()));
     for (const b of boxes) expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= width && b.y + b.height <= height).toBe(true);
     for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
