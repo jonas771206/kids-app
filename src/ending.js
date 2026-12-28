@@ -1,15 +1,15 @@
-// The page after the last word: the whole round at once, as the reward.
+// The page after the last word or group: the whole round at once, as the reward.
+// Each prize has a name, the sound it makes and, if there is one, a picture. Without a picture the name shows.
 import { el, icon } from './dom.js';
-import { joinedSound } from './words.js';
 
-export function showEnding(root, { words, grounds, speaker, onMore, onHome }) {
+export function showEnding(root, { prizes, grounds, speaker, more, onMore, onHome }) {
   const page = el('section', { class: 'ending' },
-    el('div', { class: 'prizes' }, ...words.map((w, i) =>
-      el('button', { class: 'prize', style: `--ground:${grounds[i % grounds.length]}`, 'aria-label': w.word, onclick: () => speaker.play(joinedSound(w, w.parts.length)) },
-        w.picture ? el('img', { src: `./pictures/${w.picture}`, alt: '', draggable: 'false' }) : w.word))),
+    el('div', { class: 'prizes' }, ...prizes.map((p, i) =>
+      el('button', { class: 'prize', style: `--ground:${grounds[i % grounds.length]}`, 'aria-label': p.name, onclick: () => speaker.play(p.sound) },
+        p.picture ? el('img', { src: `./pictures/${p.picture}`, alt: '', draggable: 'false' }) : p.name))),
     el('nav', {},
       el('button', { class: 'round', 'aria-label': 'Home', onclick: onHome }, icon('home')),
-      el('button', { class: 'round', 'aria-label': 'More words', onclick: onMore }, icon('again'))));
+      el('button', { class: 'round', 'aria-label': more, onclick: onMore }, icon('again'))));
   root.replaceChildren(page);
   return { destroy() { speaker.stop(); page.remove(); } };
 }

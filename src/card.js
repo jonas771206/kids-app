@@ -2,6 +2,7 @@
 // The arrow is locked until every letter has been tapped.
 import { el, icon } from './dom.js';
 import { createSlide } from './slide.js';
+import { answerTouch } from './touch.js';
 import { joinedSound, letterSound } from './words.js';
 
 const REACHED_AT = 0.4; // how far into a letter the arrow counts as having reached it
@@ -17,20 +18,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
   let frame = 0;
   let lit = 0;
 
-  // Answers as the finger lands. The very first touch has to wait for the click, because iPads only allow sound then.
-  function onTap(node, act) {
-    let handled = false;
-    node.addEventListener('pointerdown', e => {
-      if (e.button || node.disabled) return; // some browsers send this to a disabled button too
-      handled = finger !== null || speaker.ready();
-      if (finger === null && handled) act();
-    });
-    node.addEventListener('click', e => {
-      if (!(handled && e.detail)) act(); // no detail means a keyboard
-      handled = false;
-    });
-    return node;
-  }
+  const onTap = (node, act) => answerTouch(node, act, { ready: speaker.ready, busy: () => finger !== null });
 
   const letters = word.parts.map((part, i) =>
     onTap(el('button', { class: 'letter', 'aria-label': `Sound of ${part.text}` }, part.text, el('span', { class: 'dot' })), () => {

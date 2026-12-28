@@ -1,0 +1,117 @@
+import { test, expect, heard, expectHeard, inOrder, press } from './app.mjs';
+
+const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const things = page => page.locator('.thing');
+const said = n => WORDS.slice(0, n).map(w => `numbers/${w}.mp3`);
+
+// Without chance the groups are 1 to 6. With "large" they are 5 to 10, by taking the pack from its other end.
+async function open(page, site, { large = false } = {}) {
+  if (large) await page.addInitScript(() => { const { splice } = Array.prototype; Array.prototype.splice = function (at, n) { return splice.call(this, this[0] === 1 ? 4 : at, n); }; });
+  await inOrder(page);
+  await page.goto(site);
+  await page.getByRole('button', { name: 'Count' }).click();
+  await expect(things(page).first()).toBeVisible();
+  await page.waitForTimeout(500); // the page has settled
+}
+const toGroup = async (page, n) => { while (Number(await page.locator('.group').getAttribute('data-total')) !== n) await press(page, 'Next group'); };
+
+test('counts in any order, then shows the number and says it again', async ({ page, site }) => {
+  await open(page, site);
+  await expectHeard(page, 'voice/count.mp3');
+  await toGroup(page, 3);
+  await page.waitForTimeout(500);
+  await heard(page);
+  for (const [n, i] of [2, 0, 1].entries()) {
+    await expect(page.locator('.number')).toHaveText('');
+    await expect(page.locator('.glow')).toHaveCount(0);
+    await things(page).nth(i).click();
+    await expect(page.locator('.counted')).toHaveCount(n + 1);
+    await expectHeard(page, said(n + 1).join(' '));
+  }
+  await expect(page.locator('.number')).toHaveText('3');
+  await expectHeard(page, [...said(3), 'numbers/three.mp3'].join(' '));
+  await expect(page.locator('button.glow')).toHaveAttribute('aria-label', 'Next group');
+});
+
+test('a thing counts only once', async ({ page, site }) => {
+  await open(page, site);
+  await toGroup(page, 2);
+  await page.waitForTimeout(500);
+  await heard(page);
+  for (let i = 0; i < 3; i++) await things(page).first().click();
+  await page.waitForTimeout(1200);
+  expect(await heard(page)).toBe('numbers/one.mp3');
+  await expect(page.locator('.number')).toHaveText('');
+});
+
+test('a second tap on the start button does not count anything', async ({ page, site }) => {
+  await page.goto(site);
+  const b = await page.getByRole('button', { name: 'Count' }).boundingBox();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(things(page).first()).toBeVisible();
+  const thing = await things(page).first().boundingBox();
+  await page.mouse.click(thing.x + thing.width / 2, thing.y + thing.height / 2);
+  await page.waitForTimeout(600);
+  await expect(page.locator('.counted')).toHaveCount(0);
+});
+
+test('leaving during the last number says nothing more', async ({ page, site }) => {
+  await open(page, site);
+  await things(page).first().click();
+  await expect.poll(() => heard(page)).toContain('numbers/one.mp3');
+  await press(page, 'Next group');
+  await page.waitForTimeout(1500);
+  expect(await heard(page)).toBe('');
+  await expect(page.locator('.number')).toHaveText('');
+});
+
+test('turning the iPad keeps what is counted', async ({ page, site }) => {
+  await open(page, site);
+  await toGroup(page, 4);
+  await page.waitForTimeout(500);
+  await things(page).nth(1).click();
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({ width: height, height: width });
+  await expect(page.locator('.counted')).toHaveCount(1);
+});
+
+test('six groups from small to large, then their numbers', async ({ page, site }) => {
+  await page.goto(site);
+  await page.getByRole('button', { name: 'Count' }).click();
+  const totals = [], kinds = [];
+  while (await page.locator('.group').count()) {
+    const total = Number(await page.locator('.group').getAttribute('data-total'));
+    await expect(things(page)).toHaveCount(total);
+    totals.push(total);
+    kinds.push(await things(page).first().getAttribute('aria-label'));
+    await press(page, 'Next group');
+  }
+  expect(totals).toHaveLength(6);
+  expect(new Set(totals).size).toBe(6);
+  expect(new Set(kinds).size).toBe(6);
+  expect(totals).toEqual([...totals].sort((a, b) => a - b));
+  await expect(page.locator('.prize')).toHaveText(totals.map(String));
+  await heard(page);
+  await page.getByRole('button', { name: String(totals[5]), exact: true }).press('Enter');
+  await expectHeard(page, `numbers/${WORDS[totals[5] - 1]}.mp3`);
+  await press(page, 'More groups');
+  await expect(page.locator('.group')).toBeVisible();
+});
+
+test('every group from 5 to 10 is large enough to touch, on screen, and clear of the buttons', async ({ page, site }) => {
+  await open(page, site, { large: true });
+  const size = page.viewportSize();
+  const sizes = [size, size.width > size.height ? { width: 1024, height: 748 } : { width: 744, height: 1089 }];
+  for (const total of [5, 6, 7, 8, 9, 10]) {
+    await toGroup(page, total);
+    for (const at of sizes) {
+      await page.setViewportSize(at);
+      const boxes = await Promise.all((await page.locator('.group button').all()).map(b => b.boundingBox()));
+      for (const [i, a] of boxes.entries()) {
+        expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(60);
+        expect(a.x >= 0 && a.y >= 0 && a.x + a.width <= at.width && a.y + a.height <= at.height).toBe(true);
+        for (const b of boxes.slice(i + 1)) expect(Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1).toBe(false);
+      }
+    }
+  }
+});

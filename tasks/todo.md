@@ -1,3 +1,12 @@
+# Count the things, 1 to 10
+
+- [ ] Sounds "one" to "ten" and "Tap and count", heard and approved by a parent
+- [x] Counting rules, without screen code (`src/counting.js`)
+- [x] Build takes in `data/counting.json`, and refuses missing or unapproved number sounds
+- [x] Counting page, second button on the first page, and the numbers at the end
+- [x] Browser tests: each thing counts once, quick taps, leaving early, turning the iPad, no internet
+- [ ] Tried on the iPad
+
 # Building the first version
 
 ## Stage 1: prove it on the iPad

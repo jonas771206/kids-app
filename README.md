@@ -1,6 +1,6 @@
 # Sound It Out
 
-An iPad app that helps young children learn to read. A child taps each letter to hear its sound, then slides along an arrow to build the whole word. The arrow unlocks once every letter has been tapped. It has no ads, accounts or tracking, and it works without internet.
+An iPad app that helps young children learn to read. A child taps each letter to hear its sound, then slides along an arrow to build the whole word. The arrow unlocks once every letter has been tapped. It also has a counting activity, where a child taps each thing in a group and hears the numbers up to 10. It has no ads, accounts or tracking, and it works without internet.
 
 ## Trying it on a computer
 
@@ -20,6 +20,10 @@ node scripts/serve.mjs
 2. Listen to them, then approve them with `node scripts/approve.mjs`.
 3. Add its row to `data/words.csv`, and its picture, if any, to `assets/pictures/`.
 4. Run `npm run build`. It lists anything that is missing or not approved.
+
+## Counting
+
+`data/counting.json` lists the number words and the pictures to count. Each number needs an approved sound in `assets/sounds/numbers/`.
 
 ## Credits
 

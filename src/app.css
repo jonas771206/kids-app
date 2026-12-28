@@ -28,10 +28,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 
 /* The first page */
 .home { height: 100%; background: var(--yellow); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--gap); padding: max(28px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); }
-.start { place-self: center; width: min(420px, 60vmin); aspect-ratio: 1; border-radius: 50%; background: var(--hot); color: var(--page); border: 10px solid var(--ink); display: grid; place-items: center; transition: transform .15s ease-out; }
+.starts { place-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; }
+.start { width: min(400px, 42vw, 60vh); aspect-ratio: 1; font-size: min(130px, 14vw, 20vh); line-height: 1; border-radius: 50%; background: var(--hot); color: var(--page); border: 10px solid var(--ink); display: grid; place-items: center; transition: transform .15s ease-out; }
 .start:active { transform: scale(.97); }
 .start:focus-visible { border-radius: 50%; }
-.start svg { width: 66%; }
+.start.count { background: #2457b8; }
 .settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; }
 .saving { flex: 1 1 260px; margin: 0; font-size: 18px; }
 
@@ -64,6 +65,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .place i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; }
 .place .here { background: currentColor; }
 
+/* A group to count */
+.group { height: 100%; background: var(--ground); display: grid; grid-template: "top top" auto "field number" minmax(0, 1fr) "nav nav" auto / minmax(0, 72fr) minmax(0, 28fr); padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+.group .top { grid-area: top; }
+.group nav { grid-area: nav; }
+.field { grid-area: field; container-type: size; display: grid; place-items: center; }
+/* Each thing is as large as fits, by width or by height. */
+.rows { --size: min(300px, calc(100cqw / var(--across) - 16px), calc(100cqh / var(--down) - 16px)); display: grid; gap: 16px; }
+.rows div { display: flex; justify-content: center; gap: 16px; }
+.thing { position: relative; flex: none; width: var(--size); height: var(--size); border-radius: 50%; border: 5px solid transparent; transition: background .15s ease-out; }
+.thing:focus-visible { border-radius: 50%; }
+.thing img { position: absolute; inset: 11%; width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
+.thing.counted { background: var(--page); border-color: var(--ink); }
+.number { grid-area: number; place-self: center; font-size: min(26vw, 46vh, 300px); line-height: 1; }
+
 /* Guiding the child */
 .picture:disabled { cursor: default; }
 .glow { box-shadow: 0 0 0 14px #e23d2f73; animation: glow .8s ease-in-out infinite alternate; }
@@ -75,6 +90,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .prize img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
 
 @media (orientation: portrait) { .prizes { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); } }
+@media (orientation: portrait) {
+  .starts { flex-direction: column; align-items: center; }
+  .start { width: min(400px, 60vw, 34vh); font-size: min(130px, 20vw, 11vh); }
+  .group { grid-template: "top" auto "field" minmax(0, 70fr) "number" minmax(0, 30fr) "nav" auto / minmax(0, 1fr); }
+  .number { font-size: min(40vw, 22vh, 260px); }
+}
 @media (orientation: portrait) { .card { grid-template: minmax(0, 40fr) minmax(0, 60fr) / minmax(0, 1fr); } }
 @media (max-width: 700px), (max-height: 600px) { .round { width: 64px; height: 64px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .glow { animation: none; } }

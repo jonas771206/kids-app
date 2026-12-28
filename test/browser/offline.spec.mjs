@@ -52,6 +52,22 @@ test('works with the internet off once it says so', async ({ page, host }) => {
   expect(await page.evaluate(() => document.fonts.check('700 20px Andika'))).toBe(true);
 });
 
+test('counting works with the internet off', async ({ page, host }) => {
+  await page.goto(host.url);
+  await expect(page.getByText(READY)).toBeVisible();
+  await host.turnOff();
+  await page.goto(host.url);
+  await page.getByRole('button', { name: 'Count' }).click();
+  await page.waitForTimeout(500);
+  expect(await page.locator('.thing img').first().evaluate(i => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
+  await heard(page);
+  for (const thing of await page.locator('.thing').all()) {
+    await thing.click();
+    await expect.poll(() => heard(page)).toMatch(/^numbers\//);
+  }
+  await expect(page.locator('.number')).not.toHaveText('');
+});
+
 test('never says ready when a file did not arrive', async ({ page, host }) => {
   await writeFile(path.join(host.dir, 'sw.js'), (await readFile(path.join(host.dir, 'sw.js'), 'utf8')).replace('words/tug.mp3', 'words/gone.mp3'));
   await page.goto(host.url);

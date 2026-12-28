@@ -83,3 +83,26 @@ test('the version changes only when a file changes', async t => {
   await p.put('src/index.html', '<!doctype html><p>');
   assert.notEqual((await p.run()).version, a);
 });
+
+const COUNTING = JSON.stringify({ numbers: ['one'], things: ['hen'] });
+
+test('refuses counting without its sound, its approval or its picture', async t => {
+  const p = await project(t);
+  await p.put('data/counting.json', COUNTING);
+  await assert.rejects(p.run(), e => /missing sound: numbers\/one\.mp3/.test(e.message) && /missing picture: hen\.webp/.test(e.message));
+  await p.put('assets/sounds/numbers/one.mp3', 'one');
+  await assert.rejects(p.run(), /not approved.*numbers\/one\.mp3/);
+});
+
+test('takes counting in, and a draft without number sounds leaves it out', async t => {
+  const p = await project(t);
+  const list = async () => JSON.parse(await readFile(path.join(p.root, 'dist/words.json'), 'utf8')).counting;
+  await p.put('data/counting.json', COUNTING);
+  await p.run({ draft: true });
+  assert.equal(await list(), null);
+  await p.put('assets/sounds/numbers/one.mp3', 'one');
+  await p.put('assets/pictures/hen.webp', 'picture');
+  const { files } = await p.run({ draft: true });
+  assert.deepEqual(await list(), JSON.parse(COUNTING));
+  assert.ok(files.includes('sounds/numbers/one.mp3') && files.includes('pictures/hen.webp'));
+});
