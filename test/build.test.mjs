@@ -49,6 +49,18 @@ test('refuses a sound that changed after it was approved', async t => {
   await assert.rejects(p.run(), /not approved.*words\/bug\.mp3/);
 });
 
+test('refuses a thing to count that has no scene behind it', async t => {
+  const p = await project(t, { sounds: [...BUG, 'numbers/one.mp3'] });
+  const counting = scenes => p.put('data/counting.json', JSON.stringify({ numbers: ['one'], things: ['bug'], scenes }));
+  await p.put('assets/scenes/meadow.webp', 'scene');
+  for (const scenes of [undefined, {}, { bug: 'moon' }]) {
+    await counting(scenes);
+    await assert.rejects(p.run(), /missing scene behind: bug/);
+  }
+  await counting({ bug: 'meadow' });
+  assert.ok((await p.run()).files.includes('scenes/meadow.webp'));
+});
+
 test('lists every problem at once', async t => {
   const p = await project(t);
   await rm(path.join(p.root, 'assets/sounds/stops/bu.mp3'));

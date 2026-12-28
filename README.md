@@ -27,7 +27,7 @@ node scripts/serve.mjs
 
 ## Counting
 
-`data/counting.json` lists the number words and the pictures to count. Each number needs an approved sound in `assets/sounds/numbers/`.
+`data/counting.json` lists the number words and the pictures to count. Each number needs an approved sound in `assets/sounds/numbers/`. Each thing needs a scene behind it, from `assets/scenes/`. Keep loose objects such as shells or stones out of these scenes, because a child may count them.
 
 ## Credits
 

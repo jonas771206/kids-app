@@ -117,7 +117,7 @@ function openGroup(groups, at) {
     total,
     position: at,
     groups: groups.length,
-    ground: GROUNDS[at % GROUNDS.length],
+    scene: counting.scenes[thing],
     speaker,
     settling,
     onThing: i => practice?.touch(i),
@@ -148,6 +148,8 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) addEv
 for (const type of ['contextmenu', 'gesturestart']) addEventListener(type, e => e.preventDefault()); // gesturestart is a pinch
 
 home();
+// Loaded ahead, so that a group never opens on an empty background.
+for (const scene of new Set(Object.values(counting?.scenes ?? {}))) new Image().src = `./scenes/${scene}.webp`;
 
 const save = () => watchSaving(state => {
   saving = state;

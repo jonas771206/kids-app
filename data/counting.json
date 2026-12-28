@@ -1,4 +1,9 @@
 {
   "numbers": ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
-  "things": ["bug", "hen", "pig", "cup", "hat", "bus", "nut", "crab", "jet", "bun", "cub"]
+  "things": ["bug", "hen", "pig", "cup", "hat", "bus", "nut", "crab", "jet", "bun", "cub"],
+  "scenes": {
+    "bug": "meadow", "hen": "meadow", "pig": "meadow", "cub": "meadow", "bus": "meadow",
+    "cup": "picnic", "hat": "picnic", "nut": "picnic", "bun": "picnic",
+    "crab": "beach", "jet": "sky"
+  }
 }

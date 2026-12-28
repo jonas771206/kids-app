@@ -37,7 +37,7 @@ export function showCard(root, { word, position, total, pictures, ground, speake
     if (letter) lit = setTimeout(light, 600);
   }
 
-  const knob = el('span', { class: 'knob' });
+  const knob = el('span', { class: 'knob glossy' });
   const fill = el('i', { class: 'fill' });
   const arrow = el('div', { class: 'arrow', role: 'slider', tabindex: 0, 'aria-label': 'Slide to hear the word', 'aria-valuemin': 0, 'aria-valuemax': word.parts.length },
     el('i'), fill, icon('next'), knob);
@@ -127,16 +127,16 @@ export function showCard(root, { word, position, total, pictures, ground, speake
     speaker.play(joinedSound(word, word.parts.length));
   });
 
-  const next = el('button', { class: 'round', 'aria-label': 'Next word', onclick: onNext }, icon('next'));
+  const next = el('button', { class: 'round glossy next', 'aria-label': 'Next word', onclick: onNext }, icon('next'));
 
   const card = el('section', { class: `card ${showPicture ? '' : 'plain'}`, style: `--ground:${ground}; --letters:${Math.max(3, word.word.length)}` },
     picture || null,
     el('div', { class: 'page' },
       el('div', { class: 'top' },
-        el('button', { class: 'round', 'aria-label': 'Home', onclick: onHome }, icon('home'))),
+        el('button', { class: 'round glossy', 'aria-label': 'Home', onclick: onHome }, icon('home'))),
       el('div', { class: 'middle' }, el('div', { class: 'word', 'data-word': word.word }, ...letters), arrow),
       el('nav', {},
-        el('button', { class: 'round', 'aria-label': 'Word before', disabled: position === 0, onclick: onBack }, icon('back')),
+        el('button', { class: 'round glossy', 'aria-label': 'Word before', disabled: position === 0, onclick: onBack }, icon('back')),
         el('div', { class: 'place', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => el('i', { class: i === position ? 'here' : null }))),
         next)));
   root.replaceChildren(card);

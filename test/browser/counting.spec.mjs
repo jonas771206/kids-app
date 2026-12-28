@@ -1,4 +1,4 @@
-import { test, expect, canFreeze, countThing, heard, expectHeard, inOrder, press } from './app.mjs';
+import { test, expect, expectPictures, canFreeze, countThing, heard, expectHeard, inOrder, press } from './app.mjs';
 
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const things = page => page.locator('.thing');
@@ -117,6 +117,7 @@ test('six groups from small to large, then their numbers', async ({ page, site }
   while (await page.locator('.group').count()) {
     const total = Number(await page.locator('.group').getAttribute('data-total'));
     await expect(things(page)).toHaveCount(total);
+    await expectPictures(page);
     totals.push(total);
     kinds.push(await things(page).first().getAttribute('aria-label'));
     await press(page, 'Next group');
