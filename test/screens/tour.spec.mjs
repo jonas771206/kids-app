@@ -67,7 +67,7 @@ test('tour', async ({ page, site }, info) => {
   await shot('6-ending');
 
   await press(page, 'Home');
-  await page.getByRole('button', { name: 'Count' }).click();
+  await press(page, 'Count'); // a tap would not count so soon after the page opened
   while (await page.locator('.group').getAttribute('data-total') !== '5') await press(page, 'Next group');
   await page.waitForTimeout(600); // the page has settled
   const things = page.locator('.thing');
