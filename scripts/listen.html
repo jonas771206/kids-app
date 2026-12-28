@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sounds to hear</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 120px; background: #ffd23f; color: #1d1a12; font: 17px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 620px; margin: auto; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  p { margin: 0 0 16px; }
+  li { list-style: none; margin: 0 0 12px; padding: 14px; background: #fff; border-radius: 16px; }
+  ul { margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .name { flex: 1; min-width: 0; font-size: 26px; font-weight: 700; line-height: 1.15; }
+  .name small { display: block; font-size: 14px; font-weight: 400; color: #5c5647; }
+  .doubt { margin: 10px 0 0; font-size: 15px; color: #8a3000; }
+  button, input { font: inherit; }
+  button { min-height: 48px; padding: 0 18px; border: 2px solid #1d1a12; border-radius: 24px; background: #fff; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #1463c4; outline-offset: 2px; }
+  .play { width: 56px; min-height: 56px; padding: 0; border-radius: 50%; background: #1d1a12; color: #fff; font-size: 20px; flex: none; }
+  .choices { margin-top: 12px; }
+  .choices button { flex: 1; }
+  .choices button:disabled { opacity: .4; cursor: default; }
+  [aria-pressed=true].ok { background: #c9ecb4; }
+  [aria-pressed=true].redo { background: #ffcf9e; }
+  input { width: 100%; margin-top: 10px; min-height: 48px; padding: 0 14px; border: 2px solid #1d1a12; border-radius: 12px; }
+  footer { position: fixed; inset: auto 0 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #1d1a12; color: #fff; }
+  footer div { max-width: 620px; margin: auto; display: flex; align-items: center; gap: 12px; }
+  footer span { flex: 1; }
+  footer button { background: #ffd23f; color: #1d1a12; border: 0; font-weight: 700; }
+  textarea { width: 100%; height: 160px; margin-top: 16px; padding: 12px; font: 13px/1.4 ui-monospace, monospace; border-radius: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sounds to hear</h1>
+  <p>Play each one, then choose. When you are done, copy your answers and paste them into the chat.</p>
+  <ul id="list"></ul>
+  <textarea id="out" readonly hidden aria-label="Your answers"></textarea>
+</main>
+<footer><div><span id="count" role="status"></span><button id="copy">Copy answers</button></div></footer>
+<script>
+const items = /*ITEMS*/[];
+const player = new Audio();
+const make = (tag, props, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
+
+function count() {
+  const done = items.filter(i => i.choice).length;
+  document.getElementById('count').textContent = `${done} of ${items.length} chosen`;
+}
+
+for (const item of items) {
+  const note = make('input', { placeholder: 'What is wrong? For example: sounds like "set"', hidden: true, oninput: () => { item.note = note.value; } });
+  note.setAttribute('aria-label', `What is wrong with ${item.name}`);
+  const choose = choice => {
+    item.choice = choice;
+    ok.setAttribute('aria-pressed', choice === 'ok');
+    redo.setAttribute('aria-pressed', choice === 'redo');
+    note.hidden = choice !== 'redo';
+    count();
+  };
+  // Nothing can be chosen before it has been played.
+  const ok = make('button', { className: 'ok', disabled: true, onclick: () => choose('ok') }, item.approved ? 'Keep' : 'Approve');
+  const redo = make('button', { className: 'redo', disabled: true, onclick: () => choose('redo') }, 'Redo');
+  const play = make('button', { className: 'play', onclick: () => { player.src = item.audio; player.play(); ok.disabled = redo.disabled = false; } }, '▶');
+  play.setAttribute('aria-label', `Play ${item.name}`);
+  const row = make('li', {}, make('div', { className: 'row' }, play, make('div', { className: 'name' }, item.name, make('small', {}, item.kind + (item.approved ? ', approved before' : '')))));
+  if (item.doubts.length) row.append(make('p', { className: 'doubt' }, item.doubts.join('; ')));
+  row.append(make('div', { className: 'row choices' }, ok, redo), note);
+  document.getElementById('list').append(row);
+}
+count();
+
+document.getElementById('copy').onclick = async e => {
+  const button = e.currentTarget;
+  const out = document.getElementById('out');
+  out.value = items.filter(i => i.choice).map(i => `${i.choice} ${i.sound} ${i.code}${i.choice === 'redo' && i.note ? ' ' + i.note.replace(/\s+/g, ' ').trim() : ''}`).join('\n');
+  out.hidden = false;
+  out.select();
+  try { await navigator.clipboard.writeText(out.value); button.textContent = 'Copied'; }
+  catch { button.textContent = 'Copy the text above'; out.scrollIntoView(); }
+};
+</script>
+</body>
+</html>
