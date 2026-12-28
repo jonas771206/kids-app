@@ -24,6 +24,8 @@ ROOT = os.path.join(HERE, "..", "..")
 SOUNDS = os.path.join(ROOT, "assets", "sounds")
 EAR = os.path.join(HERE, "work", "sherpa-onnx-whisper-small.en", "small.en-")
 RATE = 16000
+WHOLE = ("words", "numbers")  # the kinds the recognizer can judge
+DIGITS = {str(n): word for n, word in enumerate("zero one two three four five six seven eight nine ten".split())}
 # How far outside the approved sounds of the same kind a new one may be.
 MARGIN = dict(seconds=0.05, loudness=1.5, start=0.03)
 
@@ -69,7 +71,8 @@ class Ear:
         quiet, stream = np.zeros(RATE // 2, np.float32), self.whisper.create_stream()
         stream.accept_waveform(RATE, np.concatenate([quiet, x, quiet]))
         self.whisper.decode_stream(stream)
-        return re.sub("[^a-z ]", "", stream.result.text.lower()).strip()
+        text = re.sub(r"\d+", lambda n: DIGITS.get(n[0], n[0]), stream.result.text.lower())  # it writes "3" for "three"
+        return re.sub("[^a-z0-9 ]", "", text).strip()
 
     def ways(self, word):
         """How a word can be said. Many people say "cot" and "caught" the same, so those count as one."""
@@ -95,7 +98,7 @@ def check(sounds, approved, sha):
         if twins:
             doubts.append(f"it is the same recording as {', '.join(twins)}")
         heard = None
-        if kind == "words" and m:
+        if kind in WHOLE and m:
             ear = ear or Ear()
             heard = ear.hear(x)
             if not ear.same(word, heard):

@@ -27,6 +27,9 @@ test('reads a parent\'s answer, also with other text around it', () => {
   });
 });
 
+test('takes any kind of sound, such as numbers', () =>
+  assert.deepEqual(readAnswer('ok numbers/three.mp3 0123456789ab').approved, [{ sound: 'numbers/three.mp3', code: '0123456789ab' }]));
+
 test('refuses a damaged answer, so that nothing is lost quietly', () => assert.throws(() => readAnswer('ok words/sit.mp3 0123'), /Cannot read/));
 
 test('approves the recording that was heard', async () => {

@@ -7,13 +7,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TITLES = { letters: 'letter', stops: 'start of a word', words: 'word', voice: 'instruction' };
+const TITLES = { letters: 'letter', stops: 'start of a word', words: 'word', numbers: 'number', voice: 'instruction' };
 
 // The short code ties an answer to the exact recording that was heard.
 export function readAnswer(text) {
   const approved = [], redo = [];
   for (const line of text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
-    const [, verb, sound, code, note] = line.match(/^(ok|redo) ((?:letters|stops|words|voice)\/[a-z]+\.mp3) ([0-9a-f]{12})(?: (.*))?$/) ?? [];
+    const [, verb, sound, code, note] = line.match(/^(ok|redo) ([a-z]+\/[a-z]+\.mp3) ([0-9a-f]{12})(?: (.*))?$/) ?? [];
     if (verb === 'ok') approved.push({ sound, code });
     else if (verb === 'redo') redo.push({ sound, code, note: note ?? '' });
     else if (/^(ok|redo)\b/i.test(line)) throw new Error(`Cannot read this line: ${line}`);
@@ -27,7 +27,7 @@ export async function listeningPage(root, results) {
   const items = await Promise.all(order.map(async ({ sound, doubts, approved }) => {
     const data = await readFile(path.join(root, 'assets/sounds', sound));
     const [kind, name] = sound.replace('.mp3', '').split('/');
-    return { sound, name, kind: TITLES[kind], doubts, approved, code: createHash('sha256').update(data).digest('hex').slice(0, 12), audio: `data:audio/mpeg;base64,${data.toString('base64')}` };
+    return { sound, name, kind: TITLES[kind] ?? kind, doubts, approved, code: createHash('sha256').update(data).digest('hex').slice(0, 12), audio: `data:audio/mpeg;base64,${data.toString('base64')}` };
   }));
   return template.replace('/*ITEMS*/[]', () => JSON.stringify(items).replaceAll('<', '\\u003c'));
 }
