@@ -59,6 +59,25 @@ export async function tapLetters(page) {
   }
 }
 
+// Acts out an iPad fault: after a lock the audio says it is running, but nothing plays or ends.
+// Set window.testAudio.frozen to true to start it.
+export async function canFreeze(page) {
+  await page.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() { super(); window.testAudio = this; }
+      createBufferSource() { const s = super.createBufferSource(); if (this.frozen) s.start = () => {}; return s; }
+    };
+  });
+}
+
+// Counts one thing. A tap does nothing while a number is still being said, so this taps until it counts.
+export const countThing = (page, i) => expect(async () => {
+  const thing = page.locator('.thing').nth(i);
+  await thing.click();
+  await expect(thing).toHaveClass(/counted/, { timeout: 50 });
+}).toPass({ intervals: [100] });
+
 // Where to put the finger: 0 is the start of the arrow, n is just past letter n.
 export const arrow = page => page.evaluate(() => {
   const r = document.querySelector('.arrow').getBoundingClientRect();

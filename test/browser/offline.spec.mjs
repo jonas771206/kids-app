@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../../scripts/build.mjs';
 import { serve } from '../../scripts/serve.mjs';
-import { arrive, arrow, expectHeard, heard, inOrder, openWord, root, tapLetters, press } from './app.mjs';
+import { arrive, arrow, countThing, expectHeard, heard, inOrder, openWord, root, tapLetters, press } from './app.mjs';
 
 const READY = 'Ready without internet';
 
@@ -61,8 +61,8 @@ test('counting works with the internet off', async ({ page, host }) => {
   await page.waitForTimeout(500);
   expect(await page.locator('.thing img').first().evaluate(i => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
   await heard(page);
-  for (const thing of await page.locator('.thing').all()) {
-    await thing.click();
+  for (let i = 0; i < await page.locator('.thing').count(); i++) {
+    await countThing(page, i);
     await expect.poll(() => heard(page)).toMatch(/^numbers\//);
   }
   await expect(page.locator('.number')).not.toHaveText('');

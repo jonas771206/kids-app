@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, openWord, tapLetters, arrow, arrive, press, withoutPicture } from './app.mjs';
+import { canFreeze, test, expect, heard, expectHeard, openWord, tapLetters, arrow, arrive, press, withoutPicture } from './app.mjs';
 
 test('each letter and each dot says that letter', async ({ page, site }) => {
   await openWord(page, site, 'bug');
@@ -230,14 +230,7 @@ test('the whole picture is visible', async ({ page, site }) => {
 });
 
 test('the first touch after a lock can be a slide, even if the sound is frozen', async ({ page, site }) => {
-  // Acts out an iPad fault: after a lock the audio says it is running, but nothing plays or ends.
-  await page.addInitScript(() => {
-    const Real = window.AudioContext;
-    window.AudioContext = class extends Real {
-      constructor() { super(); window.testAudio = this; }
-      createBufferSource() { const s = super.createBufferSource(); if (this.frozen) s.start = () => {}; return s; }
-    };
-  });
+  await canFreeze(page);
   await openWord(page, site, 'bug');
   await tapLetters(page);
   await page.evaluate(() => { window.testAudio.frozen = true; document.dispatchEvent(new Event('visibilitychange')); });

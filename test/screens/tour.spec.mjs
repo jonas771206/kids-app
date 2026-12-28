@@ -1,7 +1,7 @@
 // Goes through the app as a child would, and saves what it looks like. WORDS chooses the words, SCREENS where to save.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { test, expect, heard, inOrder, tapLetters, arrow, arrive, press } from '../browser/app.mjs';
+import { test, expect, countThing, heard, inOrder, tapLetters, arrow, arrive, press } from '../browser/app.mjs';
 
 const words = (process.env.WORDS ?? 'red,bed').split(',');
 const out = process.env.SCREENS ?? 'report/screens';
@@ -70,12 +70,11 @@ test('tour', async ({ page, site }, info) => {
   await press(page, 'Count'); // a tap would not count so soon after the page opened
   while (await page.locator('.group').getAttribute('data-total') !== '5') await press(page, 'Next group');
   await page.waitForTimeout(600); // the page has settled
-  const things = page.locator('.thing');
-  for (const i of [0, 1, 2]) await things.nth(i).click();
+  for (const i of [0, 1, 2]) await countThing(page, i);
   await expect(page.locator('.counted')).toHaveCount(3);
   await page.waitForTimeout(400);
   await shot('7-counting');
-  for (const i of [3, 4]) await things.nth(i).click();
+  for (const i of [3, 4]) await countThing(page, i);
   await expect(page.locator('.number')).toHaveText('5');
   await page.waitForTimeout(400);
   await shot('8-counted');

@@ -1,4 +1,4 @@
-import { test, expect, heard, expectHeard, inOrder, press } from './app.mjs';
+import { test, expect, canFreeze, countThing, heard, expectHeard, inOrder, press } from './app.mjs';
 
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const things = page => page.locator('.thing');
@@ -24,13 +24,38 @@ test('counts in any order, then shows the number and says it again', async ({ pa
   for (const [n, i] of [2, 0, 1].entries()) {
     await expect(page.locator('.number')).toHaveText('');
     await expect(page.locator('.glow')).toHaveCount(0);
-    await things(page).nth(i).click();
+    await countThing(page, i);
     await expect(page.locator('.counted')).toHaveCount(n + 1);
     await expectHeard(page, said(n + 1).join(' '));
   }
   await expect(page.locator('.number')).toHaveText('3');
   await expectHeard(page, [...said(3), 'numbers/three.mp3'].join(' '));
   await expect(page.locator('button.glow')).toHaveAttribute('aria-label', 'Next group');
+});
+
+test('quick taps do not hurry the numbers', async ({ page, site }) => {
+  await open(page, site);
+  await toGroup(page, 3);
+  await page.waitForTimeout(500);
+  await heard(page);
+  // Inside the page, so that a slow machine cannot space the taps out.
+  await page.evaluate(() => { for (const thing of document.querySelectorAll('.thing')) thing.click(); });
+  await expect(page.locator('.counted')).toHaveCount(1);
+  await page.waitForTimeout(1200);
+  expect(await heard(page)).toBe('numbers/one.mp3');
+  await countThing(page, 1);
+  await expectHeard(page, 'numbers/two.mp3');
+});
+
+test('counting goes on after the iPad was locked in the middle of a number', async ({ page, site }) => {
+  await canFreeze(page);
+  await open(page, site);
+  await toGroup(page, 3);
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { window.testAudio.frozen = true; document.querySelector('.thing').click(); document.dispatchEvent(new Event('visibilitychange')); });
+  await things(page).nth(1).click();
+  await expect(page.locator('.counted')).toHaveCount(2);
+  await expectHeard(page, 'voice/count.mp3 numbers/one.mp3 numbers/two.mp3');
 });
 
 test('a thing counts only once', async ({ page, site }) => {

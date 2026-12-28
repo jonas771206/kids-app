@@ -21,7 +21,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 
 ## Counting (`src/group.js`, `src/counting.js`)
 
-- A group of one thing, from 1 to 10. Tapping a thing says the next number, in any order. It gets a white circle and never counts twice.
+- A group of one thing, from 1 to 10. Tapping a thing says the next number, in any order. A tap does nothing while a number is still being said, so kids cannot rush. It gets a white circle and never counts twice.
 - After the last one the number appears large, is said again, and "next" glows.
 - Six different groups in a round, from small to large, each with another thing. "Tap and count" is said on the first group only, and once more after 8 quiet seconds.
 - Tests: `counting.spec.mjs`, `test/counting.test.mjs`, and one in `offline.spec.mjs`

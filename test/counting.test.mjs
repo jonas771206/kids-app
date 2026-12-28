@@ -19,24 +19,36 @@ function group(t, options) {
 
 test('counts in the order of touching, and then says the total again', async t => {
   const { log, counting, later } = group(t);
-  for (const i of [2, 0, 1]) counting.touch(i);
+  for (const i of [2, 0, 1]) await counting.touch(i);
   await later(1000);
   assert.deepEqual(log, ['2 is 1', 'say 1', '0 is 2', 'say 2', '1 is 3', 'say 3', 'total', 'say 3']);
 });
 
 test('a thing counts only once, also after the end', async t => {
   const { log, counting, later } = group(t);
-  for (const i of [0, 0, 1, 0, 2, 2]) counting.touch(i);
+  for (const i of [0, 0, 1, 0, 2, 2]) await counting.touch(i);
   await later(1000);
   counting.touch(1);
   await later(1000);
   assert.deepEqual(log.filter(l => l.startsWith('say')), ['say 1', 'say 2', 'say 3', 'say 3']);
 });
 
+test('a touch does nothing while a number is still being said', async t => {
+  let finish;
+  const { log, counting } = group(t, { sayNumber: () => new Promise(done => { finish = done; }) });
+  counting.touch(0);
+  counting.touch(1); // too soon
+  assert.deepEqual(log, ['0 is 1']);
+  finish('ended');
+  await new Promise(setImmediate);
+  counting.touch(1);
+  assert.deepEqual(log, ['0 is 1', '1 is 2']);
+});
+
 test('leaving stops the total and the reminder', async t => {
   for (const touches of [[0, 1, 2], [0]]) {
     const { log, counting, later } = group(t);
-    for (const i of touches) counting.touch(i);
+    for (const i of touches) await counting.touch(i);
     counting.stop();
     log.length = 0;
     await later(20000);
@@ -56,7 +68,7 @@ test('says what to do on the first group, and once more after 8 quiet seconds', 
 
 test('a finger moving or lifting just after the last number does not lose the total', async t => {
   const { log, counting, later } = group(t);
-  for (const i of [0, 1, 2]) counting.touch(i);
+  for (const i of [0, 1, 2]) await counting.touch(i);
   await later(100);
   counting.touched();
   await later(1000);

@@ -1,5 +1,5 @@
 // The rules for counting a group of things. No screen code.
-// Each thing counts once, in any order. The number after the last one is the total, so it is said again on its own.
+// Each thing counts once, in any order, but not while a number is still being said, so that every number is heard. The number after the last one is the total, so it is said again on its own.
 //
 // sayNumber(n) returns a promise of 'ended', 'stopped' or 'failed'. sayHint() says what to do.
 
@@ -13,6 +13,7 @@ export function createCounting({ total, firstGroup, sayNumber, sayHint, onCount,
   const counted = new Set();
   let timer = 0;
   let reminded = false;
+  let speaking = false;
   let over = false;
 
   function wait() {
@@ -27,17 +28,17 @@ export function createCounting({ total, firstGroup, sayNumber, sayHint, onCount,
       wait();
     },
     async touch(i) {
-      if (over || counted.has(i)) return;
+      if (over || speaking || counted.has(i)) return;
       counted.add(i);
       const n = counted.size;
       clearTimeout(timer);
       reminded = false;
       wait();
       onCount(i, n);
-      const last = sayNumber(n);
-      if (n < total) return;
-      await last;
-      if (over) return;
+      speaking = true;
+      await sayNumber(n);
+      speaking = false;
+      if (over || n < total) return;
       timer = setTimeout(() => { onTotal(); sayNumber(total); }, PAUSE);
     },
     touched: wait,
