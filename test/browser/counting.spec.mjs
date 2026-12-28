@@ -52,10 +52,11 @@ test('counting goes on after the iPad was locked in the middle of a number', asy
   await open(page, site);
   await toGroup(page, 3);
   await page.waitForTimeout(500);
+  await heard(page); // what was said on the way here does not matter
   await page.evaluate(() => { window.testAudio.frozen = true; document.querySelector('.thing').click(); document.dispatchEvent(new Event('visibilitychange')); });
   await things(page).nth(1).click();
   await expect(page.locator('.counted')).toHaveCount(2);
-  await expectHeard(page, 'voice/count.mp3 numbers/one.mp3 numbers/two.mp3');
+  await expectHeard(page, 'numbers/one.mp3 numbers/two.mp3');
 });
 
 test('a thing counts only once', async ({ page, site }) => {

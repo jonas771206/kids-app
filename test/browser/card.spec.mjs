@@ -248,12 +248,16 @@ test('a finger that rushes ahead does not hurry the arrow, and every letter is h
   await openWord(page, site, 'bug');
   await tapLetters(page);
   const { x, y } = await arrow(page);
-  // Notes when each letter was reached, in the page, so that a slow test machine does not matter.
+  // Notes the screen refresh in which each letter was reached, and the one before it. The arrow moves by that clock,
+  // so a slow test machine does not matter.
   await page.evaluate(() => {
     window.times = [];
+    let before = 0, now = 0;
+    const real = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = act => real(time => { if (time > now) { before = now; now = time; } act(time); });
     new MutationObserver(() => {
       const n = document.querySelectorAll('.letter.reached').length;
-      if (n > window.times.length) window.times.push(performance.now());
+      if (n > window.times.length) window.times.push({ before, now });
     }).observe(document.querySelector('.word'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
   await page.mouse.move(x[0], y);
@@ -262,9 +266,10 @@ test('a finger that rushes ahead does not hurry the arrow, and every letter is h
   await arrive(page, 3);
   await page.mouse.up();
   const [b, u, g] = await page.evaluate(() => window.times);
-  for (const gap of [u - b, g - u]) {
-    expect(gap).toBeGreaterThan(270);
-    expect(gap).toBeLessThan(600);
+  for (const [from, to] of [[b, u], [u, g]]) {
+    // The arrow passed the letter somewhere between the two refreshes. Clocks may round by a millisecond.
+    expect(to.now - from.before).toBeGreaterThan(298);
+    expect(to.now - from.now).toBeLessThan(600);
   }
   await expectHeard(page, 'letters/b.mp3 letters/u.mp3 letters/g.mp3 words/bug.mp3'); // no "bu" on the way
 });
