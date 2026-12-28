@@ -44,24 +44,33 @@ test('a thing counts only once', async ({ page, site }) => {
   await expect(page.locator('.number')).toHaveText('');
 });
 
+// Both of these act inside the page. From out here, a slow machine can take longer than the moment they are about.
 test('a second tap on the start button does not count anything', async ({ page, site }) => {
-  await page.goto(site);
-  const b = await page.getByRole('button', { name: 'Count' }).boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-  await expect(things(page).first()).toBeVisible();
-  const thing = await things(page).first().boundingBox();
-  await page.mouse.click(thing.x + thing.width / 2, thing.y + thing.height / 2);
-  await page.waitForTimeout(600);
+  await open(page, site); // also wakes the sound, so that a touch would count at once
+  await press(page, 'Home');
+  await page.evaluate(() => {
+    document.querySelector('[aria-label=Count]').click();
+    const thing = document.querySelector('.thing');
+    thing.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    thing.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+  });
+  await expect(things(page)).toHaveCount(1);
   await expect(page.locator('.counted')).toHaveCount(0);
 });
 
 test('leaving during the last number says nothing more', async ({ page, site }) => {
   await open(page, site);
+  await page.evaluate(() => {
+    new MutationObserver((_, watching) => {
+      if (!document.body.dataset.played.includes('numbers/one.mp3')) return;
+      watching.disconnect();
+      document.querySelector('[aria-label="Next group"]').click();
+    }).observe(document.body, { attributes: true, attributeFilter: ['data-played'] });
+  });
   await things(page).first().click();
-  await expect.poll(() => heard(page)).toContain('numbers/one.mp3');
-  await press(page, 'Next group');
+  await expect(things(page)).toHaveCount(2);
   await page.waitForTimeout(1500);
-  expect(await heard(page)).toBe('');
+  expect((await heard(page)).match(/numbers/g)).toHaveLength(1);
   await expect(page.locator('.number')).toHaveText('');
 });
 

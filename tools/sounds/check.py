@@ -5,8 +5,8 @@
     python check.py words/sit.mp3   only these
     add --json FILE to save the result as well
 
-Two checks: is the recording like the approved ones (length, loudness, start), and does a speech recognizer hear the
-right word. The recognizer cannot judge single letters or starts of words, and it misses about half of the faulty words,
+Three checks: is the recording like the approved ones (length, loudness, start), does the voice hum before or after an
+"s", and does a speech recognizer hear the right word. The recognizer cannot judge single letters or starts of words, and it misses about half of the faulty words,
 so a sound without a doubt still has to be heard by a parent.
 """
 import argparse
@@ -58,6 +58,22 @@ def odd(m, usual):
     return found
 
 
+def stray_voice(word, x):
+    """The voice sometimes hums before an "s" ("uh-six") or after a last one ("six-uh"). No approved word does so for 30 ms."""
+    size, step = RATE // 50, RATE // 100
+    tones = np.fft.rfftfreq(size, 1 / RATE)
+    power = [np.abs(np.fft.rfft(x[i:i + size] * np.hanning(size))) ** 2 for i in range(0, len(x) - size + 1, step)]
+    low, high = (np.array([p[part].sum() for p in power]) for part in (tones < 800, tones > 3000))
+    def kinds(faintest):  # voice below this share of the vowel is not heard as a sound of its own
+        return "".join("s" if h > v and h > 0.1 else "v" if v > low.max() * faintest else " " for v, h in zip(low, high))
+    found = []
+    if word[0] == "s" and re.match(" *v{3}", kinds(0.05)):
+        found.append(f'it hums before the first "s", like "uh-{word}"')
+    if word[-1] in "sx" and re.search("v{3} *$", kinds(0.02)):
+        found.append(f'the voice goes on after the last "s", like "{word}-uh"')
+    return found
+
+
 class Ear:
     def __init__(self):
         import cmudict
@@ -94,6 +110,8 @@ def check(sounds, approved, sha):
         x = load(sound)
         m = measure(x)
         doubts = odd(m, usual[kind]) if usual.get(kind) else ([] if m else ["it is silent"])
+        if kind in ("stops", *WHOLE) and m:
+            doubts += stray_voice(word, x)
         twins = [s for s, d in sha.items() if d == sha[sound] and s.split("/")[1] != sound.split("/")[1]]  # "ten" is also the start of "tent"
         if twins:
             doubts.append(f"it is the same recording as {', '.join(twins)}")

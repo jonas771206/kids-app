@@ -4,7 +4,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 
 ## Start page (`src/home.js`)
 
-- One large button starts six words, picked by chance. No word comes back before every other word has had its turn (`src/deck.js`).
+- Two large buttons: "abc" starts six words, "123" starts six groups to count. Both are picked by chance. No word comes back before every other word has had its turn (`src/deck.js`).
 - A switch hides or shows pictures, and is remembered.
 - A line for the adult says whether the app is saved for use without internet.
 - Tests: `home.spec.mjs`, `test/deck.test.mjs`
@@ -19,10 +19,18 @@ What a child or parent can do on each screen, which test covers it, and what usu
 - Tests: `card.spec.mjs`, `practice.spec.mjs`, `test/slide.test.mjs`, `test/practice.test.mjs`
 - Breaks: very fast slides, a second finger or a palm, turning the iPad halfway, a double tap just after the page opens, a part still said after leaving the word.
 
+## Counting (`src/group.js`, `src/counting.js`)
+
+- A group of one thing, from 1 to 10. Tapping a thing says the next number, in any order. It gets a white circle and never counts twice.
+- After the last one the number appears large, is said again, and "next" glows.
+- Six different groups in a round, from small to large, each with another thing. "Tap and count" is said on the first group only, and once more after 8 quiet seconds.
+- Tests: `counting.spec.mjs`, `test/counting.test.mjs`, and one in `offline.spec.mjs`
+- Breaks: a finger that moves or lifts just after the last number; a double tap on "123" that counts something; "10", the widest number, beside the things; leaving before the number is said again.
+
 ## Ending (`src/ending.js`)
 
-- Shows all the words of the round. Tapping one says it. Then six more words, or the start page.
-- Tests: `practice.spec.mjs`
+- Shows all the words of the round, or all the numbers. Tapping one says it. Then six more, or the start page.
+- Tests: `practice.spec.mjs`, `counting.spec.mjs`
 - Breaks: a double tap on "next" that skips it; words without a picture.
 
 ## Sound (`src/speaker.js`)
@@ -37,8 +45,8 @@ What a child or parent can do on each screen, which test covers it, and what usu
 - Tests: `offline.spec.mjs`. Repeat the update tests at least ten times after a change here.
 - Breaks: files from two versions mixed after an update, mostly in Safari.
 
-## Words, sounds and pictures (`data/words.csv`, `assets/`)
+## Words, numbers, sounds and pictures (`data/words.csv`, `data/counting.json`, `assets/`)
 
 - The build refuses anything missing, and any sound that changed since a parent approved it.
 - Tests: `test/words.test.mjs`, `test/build.test.mjs`
-- Breaks: words that sound alike in this voice (short "i" and "e", short "o" and "u"); an extra puff at the end ("tub it"); a hum at the start ("uh-lap").
+- Breaks: words that sound alike in this voice (short "i" and "e", short "o" and "u"); an extra puff at the end ("tub it"); a hum at the start ("uh-lap", "uh-six").

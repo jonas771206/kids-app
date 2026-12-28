@@ -65,5 +65,23 @@ test('tour', async ({ page, site }, info) => {
   await expect(page.locator('.ending')).toBeVisible();
   await page.waitForTimeout(400);
   await shot('6-ending');
+
+  await press(page, 'Home');
+  await page.getByRole('button', { name: 'Count' }).click();
+  while (await page.locator('.group').getAttribute('data-total') !== '5') await press(page, 'Next group');
+  await page.waitForTimeout(600); // the page has settled
+  const things = page.locator('.thing');
+  for (const i of [0, 1, 2]) await things.nth(i).click();
+  await expect(page.locator('.counted')).toHaveCount(3);
+  await page.waitForTimeout(400);
+  await shot('7-counting');
+  for (const i of [3, 4]) await things.nth(i).click();
+  await expect(page.locator('.number')).toHaveText('5');
+  await page.waitForTimeout(400);
+  await shot('8-counted');
+  while (await page.locator('.group').count()) await press(page, 'Next group');
+  await expect(page.locator('.ending')).toBeVisible();
+  await page.waitForTimeout(400);
+  await shot('9-numbers');
   await stop?.();
 });

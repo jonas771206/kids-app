@@ -40,12 +40,12 @@ BREATHY = "cfhkpst"
 CLEARER = dict(i=(0.3, 1000), o=(0.1, 1700), u=(0.12, 1000), e=(0.12, 1000))
 CLEARER_FOR = dict(hut=0.2, met=0.2, sob=0.3, tin=0.4, pup=0.18, send=0.2)  # words that need more of it
 END = 1.0  # where a whole word ends, in seconds
-END_FOR = dict(six=0.91,  # later the voice adds a murmur: "six-uh"
+END_FOR = dict(six=0.92,  # later the voice adds a murmur: "six-uh"
                tub=0.86, hub=0.78, kit=0.92,  # their last puff was heard as "tub it", "hubby" and "kits"
                mask=1.08, fast=1.06, last=1.08, smog=1.04)  # these take a little longer
 START_FOR = dict(hop=0.425, he=LEAD, hen=LEAD, le=0.435, leg=0.435,
                  hid=0.425, hog=0.425, hum=0.47, la=0.455, lap=0.455, led=0.435, lo=0.435, lot=0.435, lump=0.44, grin=0.44, twig=0.44,
-                 gla=0.44, gra=0.46, gri=0.46, gru=0.46, cla=0.46, clu=0.46, plu=0.46, lu=0.435, las=0.455, mil=0.44, hun=0.425, grub=0.46, last=0.455, six=0.46)  # where first_sound() below gets it wrong
+                 gla=0.44, gra=0.46, gri=0.46, gru=0.46, cla=0.46, clu=0.46, plu=0.46, lu=0.435, las=0.455, mil=0.44, hun=0.425, grub=0.46, last=0.455, six=0.53)  # where first_sound() below gets it wrong
 SPEED_FOR = dict(six=0.82, pen=0.85, bit=0.85, cub=0.85, hum=0.95, hun=0.95, pup=0.94, kit=0.82, plop=0.85,
                  y=0.9)  # slower, the voice says "uh" before it
 MORE_BREATH = {word: (0.09, 1.8) for word in "hop hog hum".split()}  # their first sound was too faint: how long to breathe first, in seconds, and how loudly
