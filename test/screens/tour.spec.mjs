@@ -1,7 +1,7 @@
 // Goes through the app as a child would, and saves what it looks like. WORDS chooses the words, SCREENS where to save.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { test, expect, countThing, heard, inOrder, tapLetters, arrow, arrive, press } from '../browser/app.mjs';
+import { test, expect, countThing, heard, inOrder, tapLetters, arrow, arrive, press, expectPictures } from '../browser/app.mjs';
 
 const words = (process.env.WORDS ?? 'red,bed').split(',');
 const out = process.env.SCREENS ?? 'report/screens';
@@ -39,6 +39,7 @@ test('tour', async ({ page, site }, info) => {
   await inOrder(page);
   await page.goto(site);
   const stop = way === 'landscape' ? await record(page, path.join(out, 'frames')) : null;
+  await expectPictures(page);
   await shot('1-start');
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.locator('.word')).toHaveAttribute('data-word', words[0]);

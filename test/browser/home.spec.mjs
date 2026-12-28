@@ -1,4 +1,4 @@
-import { test, expect, openWord, press } from './app.mjs';
+import { test, expect, expectPictures, openWord, press } from './app.mjs';
 
 const start = page => page.getByRole('button', { name: 'Start' });
 
@@ -18,6 +18,27 @@ test('one button for words and one for counting, and everything fits without scr
     for (const b of boxes) expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= width && b.y + b.height <= height).toBe(true);
     for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
       expect(Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1).toBe(false);
+    }
+  }
+});
+
+test('every picture and background of the first page, a word and an ending arrives', async ({ page, site }) => {
+  await page.goto(site);
+  await expectPictures(page);
+  await openWord(page, site, 'bug');
+  await expectPictures(page);
+  while (await page.locator('.word').count()) await press(page, 'Next word');
+  await expectPictures(page);
+});
+
+test('the friends and clouds never cover a button', async ({ page, site }) => {
+  await page.goto(site);
+  for (const name of ['Start', 'Count']) {
+    const button = page.getByRole('button', { name });
+    const { x, y, width } = await button.boundingBox();
+    await expectPictures(page);
+    for (const at of [0.2, 0.5, 0.8]) {
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).closest('button')?.getAttribute('aria-label'), [x + width * at, y + 14])).toBe(name);
     }
   }
 });

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMax slice"><g fill="#fffdf7">
+<path opacity=".22" d="M400 900 250-200h-240zM400 900 480-200h200zM400 900 1000 0v260zM400 900-200 260V60zM400 900-200 700V540zM400 900 1000 520v170z"/>
+<path opacity=".42" d="M-40 960q200-110 440-60t440-50v400H-40z"/><path opacity=".5" d="M-40 1070q240 70 460 0t420-20v200H-40z"/>
+<path opacity=".55" d="M60 200a34 34 0 0 1 4-68 58 58 0 0 1 108-22 44 44 0 0 1 66 34 28 28 0 0 1-2 56zM590 300a30 30 0 0 1 2-60 40 40 0 0 1 60-30 56 56 0 0 1 104 26 32 32 0 0 1 0 64z"/>
+</g></svg>

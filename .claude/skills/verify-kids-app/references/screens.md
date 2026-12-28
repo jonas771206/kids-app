@@ -5,10 +5,11 @@ What a child or parent can do on each screen, which test covers it, and what usu
 ## Start page (`src/home.js`)
 
 - Two large buttons: "abc" starts six words, "123" starts six groups to count. Both are picked by chance. No word comes back before every other word has had its turn (`src/deck.js`).
+- A friend stands on each button, and two clouds drift. They are only decoration: touching them does nothing.
 - A switch hides or shows pictures, and is remembered.
 - A line for the adult says whether the app is saved for use without internet.
 - Tests: `home.spec.mjs`, `test/deck.test.mjs`
-- Breaks: saved settings that are damaged or blocked; anything that needs scrolling.
+- Breaks: saved settings that are damaged or blocked; anything that needs scrolling; decoration that covers a button.
 
 ## Word card (`src/card.js`, `src/practice.js`, `src/slide.js`)
 
@@ -21,8 +22,8 @@ What a child or parent can do on each screen, which test covers it, and what usu
 
 ## Counting (`src/group.js`, `src/counting.js`)
 
-- A group of one thing, from 1 to 10. Tapping a thing says the next number, in any order. A tap does nothing while a number is still being said, so kids cannot rush. It gets a white circle and never counts twice.
-- After the last one the number appears large, is said again, and "next" glows.
+- A group of one thing, from 1 to 10, in front of a scene that fits it (`scenes` in `data/counting.json`). Tapping a thing says the next number, in any order. A tap does nothing while a number is still being said, so kids cannot rush. It gets a white circle and never counts twice.
+- After the last one the number appears large on a yellow block, is said again, and "next" glows.
 - Six different groups in a round, from small to large, each with another thing. "Tap and count" is said on the first group only, and once more after 8 quiet seconds.
 - Tests: `counting.spec.mjs`, `test/counting.test.mjs`, and one in `offline.spec.mjs`
 - Breaks: a finger that moves or lifts just after the last number; a double tap on "123" that counts something; "10", the widest number, beside the things; leaving before the number is said again.

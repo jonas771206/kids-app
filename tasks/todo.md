@@ -1,3 +1,13 @@
+# Glossy cartoon look
+
+- [x] First page: glossy buttons, two friends, drifting clouds, hills
+- [x] Counting: a scene behind each thing, counted things as white buttons, the total on a yellow block
+- [x] Word cards: glossy buttons and arrow, a soft scene behind the picture, plain page behind the letters
+- [x] Ending: six glossy blocks
+- [x] Tests: every picture arrives, decoration never covers a button, no thing to count without a scene
+- [ ] Seen and approved by a parent
+- [ ] Tried on the iPad
+
 # Count the things, 1 to 10
 
 - [ ] Sounds "one" to "ten" and "Tap and count", heard and approved by a parent

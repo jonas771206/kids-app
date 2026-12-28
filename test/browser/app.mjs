@@ -37,6 +37,14 @@ export const withoutPicture = (page, word) => page.route('**/words.json', async 
   await route.fulfill({ json: { ...list, words: list.words.map(w => w.word === word ? { ...w, picture: null } : w) } });
 });
 
+// Waits until every picture on the page has arrived, also those in the background, and fails if one is missing.
+export const expectPictures = page => expect.poll(() => page.evaluate(async () => {
+  const shown = [...document.images].map(i => i.src);
+  for (const node of document.querySelectorAll('#app *')) shown.push(...[...getComputedStyle(node).backgroundImage.matchAll(/url\("(.+?)"\)/g)].map(m => m[1]));
+  const lost = await Promise.all(shown.map(src => { const i = new Image(); i.src = src; return i.decode().then(() => null, () => src); }));
+  return shown.length ? lost.filter(Boolean) : 'no pictures';
+})).toEqual([]);
+
 // Presses a button from the keyboard, which does not have to wait until a new page has settled.
 export const press = (page, name) => page.getByRole('button', { name }).press('Enter');
 

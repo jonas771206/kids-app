@@ -40,6 +40,11 @@ export async function build({ root, out, draft = false }) {
     else problems.push(`missing picture: ${picture}`);
   }
 
+  for (const file of await filesUnder(path.join(root, 'assets/scenes'))) dist.set(`scenes/${file}`, await readFile(path.join(root, 'assets/scenes', file)));
+  for (const thing of counting?.things ?? []) {
+    if (!dist.has(`scenes/${counting.scenes?.[thing]}.webp`)) problems.push(`missing scene behind: ${thing}`);
+  }
+
   if (problems.length && !draft) throw new Error(problems.join('\n'));
   if (draft) {
     words = words.filter(w => !soundsFor(w).some(s => missing.has(s)));
