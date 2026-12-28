@@ -14,10 +14,14 @@ node scripts/serve.mjs
 
 `npm test` checks the rules. `npm run test:browser` checks the app in real browsers, after `npx playwright install chromium webkit`.
 
+## Checking a change
+
+`npm run check` runs every check and writes `report/index.html`, with pictures and a recording of the app. If there are new sounds, it also writes `report/listen.html`, for a parent to hear and approve them on a phone or iPad.
+
 ## Adding a word
 
 1. Make its sounds, or record them. See `tools/sounds/README.md`.
-2. Listen to them, then approve them with `node scripts/approve.mjs`.
+2. Run `npm run check`, listen to them in `report/listen.html`, and pass the answers to `node scripts/approve.mjs --answer`.
 3. Add its row to `data/words.csv`, and its picture, if any, to `assets/pictures/`.
 4. Run `npm run build`. It lists anything that is missing or not approved.
 
