@@ -6,7 +6,7 @@
     add --json FILE to save the result as well
 
 Three checks: is the recording like the approved ones (length, loudness, start), does the voice hum before or after an
-"s", and does a speech recognizer hear the right word. The recognizer cannot judge single letters or starts of words, and it misses about half of the faulty words,
+"s", and does a speech recognizer hear the right word or instruction. The recognizer cannot judge single letters or starts of words, and it misses about half of the faulty words,
 so a sound without a doubt still has to be heard by a parent.
 """
 import argparse
@@ -18,6 +18,8 @@ import re
 import subprocess
 
 import numpy as np
+
+from make import LINES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
@@ -45,13 +47,15 @@ def measure(x):
     return dict(seconds=round(len(x) / RATE, 3), loudness=round(float(10 * np.log10(np.mean(level[on] ** 2))), 1), start=round(on[0] / 100, 2))
 
 
-def odd(m, usual):
+def odd(m, usual, skip=()):
     """What is unlike the approved sounds, in words."""
     if m is None:
         return ["it is silent"]
     names = dict(seconds=("shorter", "longer"), loudness=("quieter", "louder"), start=("starts sooner", "starts later"))
     found = []
     for key, (less, more) in names.items():
+        if key in skip:
+            continue
         low, high = min(u[key] for u in usual) - MARGIN[key], max(u[key] for u in usual) + MARGIN[key]
         if not low <= m[key] <= high:
             found.append(f"{less if m[key] < low else more} than every approved one ({m[key]}, usually {low:.2f} to {high:.2f})")
@@ -109,7 +113,7 @@ def check(sounds, approved, sha):
         kind, word = sound[:-4].split("/")
         x = load(sound)
         m = measure(x)
-        doubts = odd(m, usual[kind]) if usual.get(kind) else ([] if m else ["it is silent"])
+        doubts = odd(m, usual[kind], ("seconds",) if kind == "voice" else ()) if usual.get(kind) else ([] if m else ["it is silent"])
         if kind in ("stops", *WHOLE) and m:
             doubts += stray_voice(word, x)
         twins = [s for s, d in sha.items() if d == sha[sound] and s.split("/")[1] != sound.split("/")[1]]  # "ten" is also the start of "tent"
@@ -121,7 +125,12 @@ def check(sounds, approved, sha):
             heard = ear.hear(x)
             if not ear.same(word, heard):
                 doubts.append(f'the computer heard "{heard}"' if heard else "the computer heard no word")
-        results.append(dict(sound=sound, approved=approved.get(sound) == sha[sound], heard=heard, doubts=doubts, **(m or {})))
+        if kind == "voice" and m:
+            ear = ear or Ear()
+            heard, line = ear.hear(x), re.sub("[^a-z ]", "", LINES[word].lower())
+            if heard != line:
+                doubts.append(f'the computer heard "{heard}" and not "{line}"')
+        results.append(dict(sound=sound, approved=approved.get(sound) == sha[sound], heard=heard, doubts=doubts, line=LINES.get(word) if kind == "voice" else None, **(m or {})))
     return results
 
 

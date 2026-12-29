@@ -1,4 +1,4 @@
-import { test, expect, expectPictures, canFreeze, countThing, heard, expectHeard, inOrder, press } from './app.mjs';
+import { test, expect, expectPictures, canFreeze, countThing, heard, expectHeard, inOrder, openMath, press } from './app.mjs';
 
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const things = page => page.locator('.thing');
@@ -9,7 +9,7 @@ async function open(page, site, { large = false } = {}) {
   if (large) await page.addInitScript(() => { const { splice } = Array.prototype; Array.prototype.splice = function (at, n) { return splice.call(this, this[0] === 1 ? 4 : at, n); }; });
   await inOrder(page);
   await page.goto(site);
-  await page.getByRole('button', { name: 'Count' }).click();
+  await openMath(page, 'Count');
   await expect(things(page).first()).toBeVisible();
   await page.waitForTimeout(500); // the page has settled
 }
@@ -96,6 +96,7 @@ test('a thing counts only once', async ({ page, site }) => {
 test('a second tap on the start button does not count anything', async ({ page, site }) => {
   await open(page, site); // also wakes the sound, so that a touch would count at once
   await press(page, 'Home');
+  await press(page, 'Math');
   await page.evaluate(() => {
     document.querySelector('[aria-label=Count]').click();
     const thing = document.querySelector('.thing');
@@ -134,7 +135,7 @@ test('turning the iPad keeps what is counted', async ({ page, site }) => {
 
 test('six groups from small to large, then their numbers', async ({ page, site }) => {
   await page.goto(site);
-  await page.getByRole('button', { name: 'Count' }).click();
+  await openMath(page, 'Count');
   const totals = [], kinds = [];
   while (await page.locator('.group').count()) {
     const total = Number(await page.locator('.group').getAttribute('data-total'));

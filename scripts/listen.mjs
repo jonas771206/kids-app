@@ -24,10 +24,10 @@ export function readAnswer(text) {
 export async function listeningPage(root, results) {
   const template = await readFile(new URL('./listen.html', import.meta.url), 'utf8');
   const order = [...results].sort((a, b) => b.doubts.length - a.doubts.length);
-  const items = await Promise.all(order.map(async ({ sound, doubts, approved }) => {
+  const items = await Promise.all(order.map(async ({ sound, doubts, approved, line }) => {
     const data = await readFile(path.join(root, 'assets/sounds', sound));
     const [kind, name] = sound.replace('.mp3', '').split('/');
-    return { sound, name, kind: TITLES[kind] ?? kind, doubts, approved, code: createHash('sha256').update(data).digest('hex').slice(0, 12), audio: `data:audio/mpeg;base64,${data.toString('base64')}` };
+    return { sound, name: line ?? name, kind: TITLES[kind] ?? kind, doubts, approved, code: createHash('sha256').update(data).digest('hex').slice(0, 12), audio: `data:audio/mpeg;base64,${data.toString('base64')}` };
   }));
   return template.replace('/*ITEMS*/[]', () => JSON.stringify(items).replaceAll('<', '\\u003c'));
 }

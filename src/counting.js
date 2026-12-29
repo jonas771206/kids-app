@@ -3,7 +3,7 @@
 //
 // sayNumber(n) returns a promise of 'ended', 'stopped' or 'failed'. sayHint() says what to do.
 
-const QUIET = 8000; // ms without a touch before the voice repeats what to do, once
+export const QUIET = 8000; // ms without a touch before the voice repeats what to do, once
 const PAUSE = 350;  // ms between the last number and the total
 
 export const numberSound = word => `numbers/${word}.mp3`;

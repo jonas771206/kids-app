@@ -1,6 +1,6 @@
 # Sound It Out
 
-An iPad app that helps young children learn to read. A child taps each letter to hear its sound, then slides along an arrow to build the whole word. The arrow unlocks once every letter has been tapped. It also has a counting activity, where a child taps each thing in a group and hears the numbers up to 10. It has no ads, accounts or tracking, and it works without internet.
+An iPad app that helps young children learn to read. A child taps each letter to hear its sound, then slides along an arrow to build the whole word. The arrow unlocks once every letter has been tapped. It also has six math activities: counting to 10, which group has more, putting together, taking away, what comes next in a row, and which bar is longer. It has no ads, accounts or tracking, and it works without internet.
 
 ## Trying it on a computer
 
@@ -28,6 +28,10 @@ node scripts/serve.mjs
 ## Counting
 
 `data/counting.json` lists the number words and the pictures to count. Each number needs an approved sound in `assets/sounds/numbers/`. Each thing needs a scene behind it, from `assets/scenes/`. Keep loose objects such as shells or stones out of these scenes, because a child may count them.
+
+## The other math activities
+
+`src/puzzles.js` makes their puzzles by chance, from the same things and scenes as counting. How hard they are is set at its top. Every thing to count also has to be a word in `data/words.csv`, because "What comes next?" says its name.
 
 ## Credits
 

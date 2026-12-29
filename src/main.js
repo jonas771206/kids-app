@@ -1,9 +1,11 @@
+import { createActivities } from './activities.js';
 import { showCard } from './card.js';
 import { createCounting, numberSound } from './counting.js';
 import { createDeck } from './deck.js';
 import { showEnding } from './ending.js';
 import { showGroup } from './group.js';
 import { SAVING, showHome } from './home.js';
+import { showMath } from './math.js';
 import { lookForUpdate, useUpdate, watchSaving } from './offline.js';
 import { createPractice } from './practice.js';
 import { loadSettings, saveSettings } from './settings.js';
@@ -26,8 +28,8 @@ const speaker = createSpeaker('./sounds/', {
 const deck = createDeck(words);
 const things = createDeck(counting?.things ?? []);
 const totals = createDeck(counting?.numbers.map((_, i) => i + 1) ?? []);
-let card = null;     // the word card, the group or the ending page, if one is open
-let practice = null; // the rules guiding the child through that word or group
+let card = null;     // the word card, the group, the puzzle, the math page or the ending page, if one is open
+let practice = null; // the rules guiding the child through that word, group or puzzle
 let saving = 'saving';
 
 // Small children often tap twice. For a moment after a new page opens, the second tap must not press what is there now.
@@ -52,7 +54,7 @@ function home() {
     settings,
     saving,
     onStart: turn(startRound),
-    onCount: counting && turn(startCounting),
+    onMath: counting && turn(math),
     onSetting: (name, value) => { settings[name] = value; saveSettings(settings); home(); },
   });
 }
@@ -140,6 +142,45 @@ function countingEnding(groups) {
   close();
   const prizes = groups.map(({ total }) => ({ name: String(total), sound: soundOf(total) }));
   card = showEnding(app, { prizes, grounds: GROUNDS, speaker, more: 'More groups', onMore: turn(startCounting), onHome: turn(home) });
+}
+
+const activities = counting && createActivities({ root: app, speaker, settling, counting });
+
+function math() {
+  close();
+  card = showMath(app, {
+    activities: [{ id: 'count', name: 'Count' }, ...Object.entries(activities).map(([id, { name }]) => ({ id, name }))],
+    grounds: GROUNDS,
+    onPick: turn(id => (id === 'count' ? startCounting() : startPuzzles(id))),
+    onHome: turn(home),
+  });
+}
+
+function startPuzzles(id) {
+  const list = activities[id].make();
+  speaker.preload(activities[id].sounds(list));
+  openPuzzle(id, list, 0);
+}
+
+function openPuzzle(id, list, at) {
+  close();
+  const { screen, rules } = activities[id].open(list[at], {
+    kind: id,
+    scene: list[at].scene,
+    position: at,
+    rounds: list.length,
+    onNext: turn(() => (at + 1 < list.length ? openPuzzle(id, list, at + 1) : puzzlesEnding(id, list))),
+    onBack: turn(() => openPuzzle(id, list, at - 1)),
+    onHome: turn(home),
+  });
+  card = screen;
+  practice = rules;
+  practice.start();
+}
+
+function puzzlesEnding(id, list) {
+  close();
+  card = showEnding(app, { prizes: list.map(activities[id].prize), grounds: GROUNDS, speaker, more: 'More puzzles', onMore: turn(() => startPuzzles(id)), onHome: turn(home) });
 }
 
 // iPads allow sound only from the end of a touch, so every one of them wakes it.

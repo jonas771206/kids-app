@@ -16,7 +16,7 @@ export async function reportPage({ result, commit, checks, waiting, notChecked, 
   const files = (await readdir(screens).catch(() => [])).sort();
   const pictures = await Promise.all(files.filter(f => f.endsWith('.jpg')).map(async f =>
     `<figure><img src="${await inline(f, 'image/jpeg')}" alt=""><figcaption>${safe(f.replace('.jpg', '').replace(/-\d-/, ': ').replaceAll('-', ' '))}</figcaption></figure>`));
-  const video = files.includes('tour.mp4') ? `<video controls muted playsinline src="${await inline('tour.mp4', 'video/mp4')}"></video>` : '';
+  const video = (await Promise.all(files.filter(f => f.endsWith('.mp4')).map(async f => `<video controls muted playsinline src="${await inline(f, 'video/mp4')}"></video>`))).join('\n');
   const list = items => `<ul>${items.map(i => `<li>${safe(i)}</li>`).join('')}</ul>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check report</title>

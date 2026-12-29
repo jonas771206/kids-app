@@ -24,8 +24,13 @@ VOICE, SPEED, RATE = "af_heart", 0.9, 24000
 
 VOWELS = dict(a="æ", e="ɛ", i="ɪ", o="ɑ", u="ʌ")
 CONSONANTS = dict(c="k", g="ɡ", j="ʤ", r="ɹ", y="j")
-LINES = dict(tap="Tap the dot.", slide="Now slide.", count="Tap and count.")
+LINES = dict(tap="Tap the dot.", slide="Now slide.", count="Tap and count.",
+             more="Which has more?", left="How many are left?", next="What comes next?",
+             long="Which is longer?", longer="This one is longer.",
+             takeone="Take one away.", taketwo="Take two away.", takethree="Take three away.", takefour="Take four away.", takefive="Take five away.")
 NUMBERS = dict(one="wˈʌn", two="tˈu", three="θɹˈi", four="fˈɔɹ", five="fˈIv", six="sˈɪks", seven="sˈɛvən", eight="ˈAt", nine="nˈIn", ten="tˈɛn")
+
+LOUD_FOR = dict.fromkeys("longer takeone takethree takefour takefive".split(), 0.95)  # one loud moment makes the rest of these too quiet
 
 LEAD = 0.395  # Kokoro's silence before a word, in seconds
 # How long the vowel of a stop lasts from its loud start. Later, the voice trails off into breath.
@@ -302,7 +307,8 @@ def make(kokoro, kind, name):
     elif kind == "numbers":
         x = number(kokoro, name)
     elif kind == "voice":
-        x, _ = kokoro.create(LINES[name], voice=VOICE, speed=SPEED, lang="en-us")
+        x, _ = kokoro.create(LINES[name], voice=VOICE, speed=SPEED_FOR.get(name, SPEED), lang="en-us")
+        loud = LOUD_FOR.get(name, loud)
         x = fade(x.astype(float), 0.004, 0.06)
     else:
         whole = name[-1] not in VOWELS  # "mil" in "milk" is said like a word
