@@ -33,6 +33,28 @@ test('counts in any order, then shows the number and says it again', async ({ pa
   await expect(page.locator('button.glow')).toHaveAttribute('aria-label', 'Next group');
 });
 
+test('the number is there as soon as the last thing is tapped, and "next" glows after it is said again', async ({ page, site }) => {
+  await open(page, site);
+  await toGroup(page, 3);
+  await page.waitForTimeout(500);
+  await countThing(page, 0);
+  await countThing(page, 1);
+  await expect(page.locator('.number')).toBeHidden();
+  // Inside the page, so that a slow machine cannot give the number more time.
+  const shown = await page.evaluate(async () => {
+    const last = document.querySelectorAll('.thing')[2];
+    while (!last.classList.contains('counted')) { last.click(); await new Promise(requestAnimationFrame); if (last.classList.contains('counted')) break; }
+    return { number: document.querySelector('.number').textContent, glow: document.querySelectorAll('.glow').length };
+  });
+  expect(shown).toEqual({ number: '3', glow: 0 });
+  await expect(page.locator('.number')).toBeVisible();
+  const number = await page.locator('.number').boundingBox();
+  const field = await page.locator('.rows').boundingBox();
+  const { width, height } = page.viewportSize();
+  if (width > height) expect(number.x).toBeGreaterThan(field.x + field.width); // on the right
+  await expect(page.locator('button.glow')).toHaveAttribute('aria-label', 'Next group');
+});
+
 test('quick taps do not hurry the numbers', async ({ page, site }) => {
   await open(page, site);
   await toGroup(page, 3);

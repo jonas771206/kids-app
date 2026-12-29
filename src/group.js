@@ -1,4 +1,4 @@
-// One group of things to count: the things, then the number once they are all counted.
+// One group of things to count: the things, then the number as the last one is touched.
 import { el, icon } from './dom.js';
 import { ROWS, thingPicture } from './counting.js';
 import { answerTouch } from './touch.js';
@@ -23,8 +23,8 @@ export function showGroup(root, { thing, total, position, groups, scene, speaker
   root.replaceChildren(page);
 
   return {
-    count(i) { things[i].classList.add('counted'); },
-    showTotal() { number.textContent = total; next.classList.add('glow'); },
+    count(i, n) { things[i].classList.add('counted'); if (n === total) number.textContent = total; },
+    showNext() { next.classList.add('glow'); },
     destroy() { speaker.stop(); page.remove(); },
   };
 }
