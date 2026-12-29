@@ -9,4 +9,5 @@ Rules that came from a mistake, so that it does not happen again.
 - A parent chose the "p" of "top" for every word that ends in "p", and turned down softer and stronger ones. `make.py` puts it in by itself (`BEST_P`). Do not tune the "p" of one word.
 - A parent found the first "y" weird. Held still, "y" turns into "ee", so it stays the short glide in `LETTERS`, with a hint of "uh".
 - A parent does not want kids to rush past the sounds. The arrow has a top speed, and a number is said to its end before the next tap counts. Give every new activity such a limit, and ask the parent how it should work.
+- A parent wants to see the answer at the very tap that finishes it, not after the voice. In counting, the number appears with the last tap.
 - When a parent says that a sound is wrong, look at the recording for the cause before saying what it is. "Six" was first blamed on its last "s", but the fault was at the start.

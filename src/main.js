@@ -131,7 +131,7 @@ function openGroup(groups, at) {
     sayNumber: n => speaker.play(soundOf(n)),
     sayHint: () => speaker.play(VOICE.count),
     onCount: shown.count,
-    onTotal: shown.showTotal,
+    onTotal: shown.showNext,
   });
   practice.start();
 }
