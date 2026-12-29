@@ -11,6 +11,7 @@ async function open(page, site, name) {
   await page.goto(site);
   await openMath(page, name);
   await expect(page.locator('.math')).toBeVisible();
+  await expect.poll(() => played(page)).toMatch(/^voice\//); // on a slow machine the first question can come late, and be mistaken for the next one
   await page.waitForTimeout(500); // the page has settled
 }
 const sizes = page => page.locator('.side').evaluateAll(sides => sides.map(s => s.querySelectorAll('.thing').length));
