@@ -71,6 +71,22 @@ test('asks on every puzzle, and once more after 8 quiet seconds', async t => {
   assert.deepEqual(log, ['ask', 'ask']);
 });
 
+test('nothing can be picked while the reminder is being said', async t => {
+  const finish = [];
+  const { log, rules, later } = await choosing(t, { asked: false, ask: () => new Promise(done => finish.push(done)) });
+  finish[0]();
+  await later(8000);
+  assert.equal(finish.length, 2);
+  rules.touch(0); // too soon
+  rules.touch(1);
+  rules.hear(() => log.push('heard'));
+  assert.deepEqual(log, []);
+  finish[1]();
+  await new Promise(setImmediate);
+  rules.touch(1);
+  assert.deepEqual(log, ['right']);
+});
+
 test('no reminder during the help, and none after leaving', async t => {
   let finish;
   const { log, rules, later } = await choosing(t, { help: () => new Promise(done => { finish = done; }) });

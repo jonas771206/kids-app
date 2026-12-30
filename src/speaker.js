@@ -1,4 +1,6 @@
 // Plays one sound at a time. A new sound always stops the last one.
+const PATIENCE = 3000; // ms to wait for a sound to arrive: a stalled download must not hold up the child
+
 export function createSpeaker(base, {
   newAudio = () => new (globalThis.AudioContext ?? globalThis.webkitAudioContext)(),
   fetch = globalThis.fetch.bind(globalThis),
@@ -53,7 +55,9 @@ export function createSpeaker(base, {
     return new Promise(finish => {
       const mine = current = { source: null, finish };
       const end = result => { if (current === mine) { current = null; finish(result); } };
+      const late = setTimeout(() => end('failed'), PATIENCE);
       load(path).then(sound => {
+        clearTimeout(late);
         if (current !== mine) return;
         mine.source = audio.createBufferSource();
         mine.source.buffer = sound;
@@ -61,7 +65,7 @@ export function createSpeaker(base, {
         mine.source.onended = () => end('ended');
         mine.source.start();
         onPlay(path);
-      }).catch(() => end('failed'));
+      }).catch(() => { clearTimeout(late); end('failed'); });
     });
   }
 

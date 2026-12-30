@@ -12,7 +12,7 @@ export function createChoosing({ right, ask, help, onRight }) {
 
   function wait() {
     clearTimeout(timer);
-    if (!over && !reminded && !speaking) timer = setTimeout(() => { reminded = true; ask(); }, QUIET);
+    if (!over && !reminded && !speaking) timer = setTimeout(() => { reminded = true; listen(ask); }, QUIET);
   }
 
   async function listen(say) {
