@@ -48,3 +48,9 @@ test('every picture in the app belongs to its word, and is small enough to load 
   assert.deepEqual((await readdir(folder)).sort(), pictured.map(w => w.picture).sort());
   for (const w of pictured) assert.ok((await stat(new URL(w.picture, folder))).size < 100_000, w.word);
 });
+
+test('every thing to count is a word, because "What comes next?" says its name', async () => {
+  const read = file => readFile(new URL(`../data/${file}`, import.meta.url), 'utf8');
+  const words = new Set(parseWords(await read('words.csv')).map(w => w.word));
+  assert.deepEqual(JSON.parse(await read('counting.json')).things.filter(t => !words.has(t)), []);
+});

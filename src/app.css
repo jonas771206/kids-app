@@ -95,6 +95,66 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .peek { width: calc(var(--size) * .68); margin-bottom: calc(var(--size) * -.12); }
 .number:empty, .number:empty + .peek { visibility: hidden; }
 
+/* The math puzzles. Like a group to count, but .work holds the activity's own things, and --size makes them fit. */
+.math { height: 100%; background: top / cover; display: grid; grid-template: "top top" auto "work result" minmax(0, 1fr) "nav nav" auto / minmax(0, 1fr) auto; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+.math .top { grid-area: top; }
+.math nav { grid-area: nav; }
+.work { grid-area: work; container-type: size; display: flex; align-items: center; justify-content: center; }
+.math .rows { --size: inherit; gap: 12px; }
+.math .rows > * { display: flex; justify-content: center; gap: 12px; }
+.math .thing { display: block; }
+.math .thing.said { outline: 9px solid var(--hot); }
+.math .number { padding: 0; }
+.number.small { --size: 104px; --lip: 9px; --shine: 11px; border-width: 6px; }
+.number.large { --size: min(20vw, 26vh, 220px); }
+.sign { font-size: 96px; line-height: 1; }
+
+/* Which has more? Each side is one large button. */
+.side { --size: min(190px, calc((50cqw - 70px) / var(--across) - 12px), calc((100cqh - 210px) / var(--down) - 12px)); flex: 1; height: 94%; margin: 0 9px; padding: 14px; border-radius: 52px; border: 8px solid transparent; background: #fffdf773; display: grid; grid-template-rows: minmax(0, 1fr) 116px; place-items: center; transition: background .15s ease-out; }
+.side:focus-visible { border-radius: 52px; }
+.side.right { border-color: var(--ink); background: var(--yellow); }
+.side.right .number { background: var(--page); }
+
+/* Put together, take away */
+[data-kind=add] .work { gap: 18px; }
+.part { --size: min(170px, calc((100cqw - 110px) / var(--across) - 13px), calc((100cqh - 140px) / var(--down) - 12px)); }
+.part { display: grid; justify-items: center; gap: 24px; grid-template-rows: calc(var(--down) * (var(--size) + 12px)) 104px; align-items: center; transition: opacity .15s ease-out; }
+.part.later { opacity: .4; }
+[data-kind=take] .work { flex-direction: column; gap: 26px; }
+[data-kind=take] .rows { --size: min(190px, calc(100cqw / var(--across) - 12px), calc((100cqh - 140px) / var(--down) - 12px)); }
+.equation { display: flex; align-items: center; gap: 20px; }
+.thing.gone { opacity: .4; border: 5px dashed var(--ink); }
+.result { grid-area: result; place-self: center; display: flex; align-items: center; gap: 20px; padding: 0 10px; visibility: hidden; }
+.result.shown { visibility: visible; }
+
+/* What comes next? */
+[data-kind=next] .work { flex-direction: column; gap: 9cqh; }
+.row, .picks { display: flex; justify-content: center; gap: 14px; }
+.row { --size: min(160px, calc(100cqw / var(--long) - 14px)); }
+.picks { --size: min(230px, 27cqw, 40cqh); gap: 34px; }
+.hole { flex: none; width: var(--size); height: var(--size); border-radius: 50%; border: 6px dashed var(--ink); background: #fffdf799; }
+
+/* Which is longer? Both bars start at the same place. */
+[data-kind=long] .work { flex-direction: column; align-items: flex-start; gap: 9cqh; padding: 0 3cqw; }
+.bar { display: block; width: var(--length); height: min(150px, 24cqh); border: 8px solid var(--ink); border-radius: 26px 75px 75px 26px; background: var(--color); box-shadow: inset 0 -18px #221c3533; transition: transform .15s ease-out; }
+.bar:active { transform: scale(.98); }
+.bar:focus-visible { border-radius: 26px 75px 75px 26px; }
+.bar.right { box-shadow: inset 0 -18px #221c3533, 0 0 0 12px var(--page); }
+
+/* The page of math activities, and small pieces of them on its buttons */
+.prize { display: grid; place-items: center; }
+.prize.small-text { font-size: 72px; }
+.menu .prize img { position: static; width: 100%; height: auto; }
+.mini-more, .mini-next { display: flex; align-items: center; justify-content: center; gap: 6%; width: 84%; }
+.mini-more > img { flex: 0 0 34%; }
+.mini-more > span { flex: 0 0 52%; display: grid; grid-template-columns: 1fr 1fr; border-left: 7px solid var(--ink); padding-left: 6%; }
+.mini-next { gap: 3%; }
+.mini-next > * { flex: 1 1 0; }
+.mini-next .hole { width: auto; height: auto; aspect-ratio: 1; border-width: 5px; }
+.mini-long { display: grid; gap: 24px; width: 72%; }
+.prize .bar { height: 46px; border-width: 7px; border-radius: 13px 23px 23px 13px; box-shadow: inset 0 -9px #221c3533; }
+.prize > .bar { height: 70px; width: calc(var(--length) * .85); border-radius: 16px 35px 35px 16px; }
+
 /* Guiding the child */
 .picture:disabled { cursor: default; }
 .glow { box-shadow: 0 0 0 14px #e23d2f73; animation: glow .8s ease-in-out infinite alternate; }
@@ -111,6 +171,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
   .starts { --size: min(350px, 60vw, 26vh); flex-direction: column; gap: 24px; }
   .group { grid-template: "top" auto "field" minmax(0, 70fr) "sum" minmax(0, 30fr) "nav" auto / minmax(0, 1fr); }
   .sum { --size: min(36vw, 17vh, 230px); }
+  .math { grid-template: "top" auto "work" minmax(0, 1fr) "result" auto "nav" auto / minmax(0, 1fr); }
+  .result { height: 24vh; }
+  [data-kind=more] .work { flex-direction: column; }
+  .side { --size: min(190px, calc((100cqw - 210px) / var(--across) - 12px), calc((50cqh - 70px) / var(--down) - 12px)); width: 100%; height: auto; margin: 9px 0; align-self: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 124px; }
 }
 @media (orientation: portrait) { .card { grid-template: minmax(0, 40fr) minmax(0, 60fr) / minmax(0, 1fr); } }
 @media (max-width: 700px), (max-height: 600px) { .round { width: 64px; height: 64px; } }

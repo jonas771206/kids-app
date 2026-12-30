@@ -79,6 +79,12 @@ export async function canFreeze(page) {
   });
 }
 
+// Opens a math activity from the first page. The first touch also wakes the sound.
+export async function openMath(page, name) {
+  await page.getByRole('button', { name: 'Math' }).click();
+  await press(page, name);
+}
+
 // Counts one thing. A tap does nothing while a number is still being said, so this taps until it counts.
 export const countThing = (page, i) => expect(async () => {
   const thing = page.locator('.thing').nth(i);

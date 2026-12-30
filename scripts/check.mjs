@@ -83,11 +83,11 @@ add('A walk through the app', tour.ok, tail(tour.text));
 if (changed.length > 6) notChecked.push(`Only the first 6 of ${changed.length} changed words are pictured. Not pictured: ${changed.slice(6).join(', ')}`);
 
 const frames = path.join(screens, 'frames');
-if (existsSync(path.join(frames, 'frames.txt'))) {
-  const film = await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-i', path.join(frames, 'frames.txt'), '-vf', 'fps=15,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(screens, 'tour.mp4')]);
+for (const name of existsSync(frames) ? await readdir(frames) : []) {
+  const film = await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-i', path.join(frames, name, 'frames.txt'), '-vf', 'fps=15,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(screens, `${name}.mp4`)]);
   if (!film.ok) notChecked.push('No recording: ffmpeg is missing or failed');
-  await rm(frames, { recursive: true });
 }
+await rm(frames, { recursive: true, force: true });
 
 const result = verdict(checks, waiting.size);
 const commit = `${git('rev-parse', '--short', 'HEAD')?.trim() ?? '?'}${git('status', '--porcelain') ? ' with changes not committed yet' : ''}`;

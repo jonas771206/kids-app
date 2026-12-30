@@ -38,7 +38,7 @@ test('tour', async ({ page, site }, info) => {
 
   await inOrder(page);
   await page.goto(site);
-  const stop = way === 'landscape' ? await record(page, path.join(out, 'frames')) : null;
+  const stop = way === 'landscape' ? await record(page, path.join(out, 'frames', 'tour')) : null;
   await expectPictures(page);
   await shot('1-start');
   await page.getByRole('button', { name: 'Start' }).click();
@@ -68,6 +68,7 @@ test('tour', async ({ page, site }, info) => {
   await shot('6-ending');
 
   await press(page, 'Home');
+  await press(page, 'Math');
   await press(page, 'Count'); // a tap would not count so soon after the page opened
   while (await page.locator('.group').getAttribute('data-total') !== '5') await press(page, 'Next group');
   await page.waitForTimeout(600); // the page has settled
@@ -83,5 +84,42 @@ test('tour', async ({ page, site }, info) => {
   await expect(page.locator('.ending')).toBeVisible();
   await page.waitForTimeout(400);
   await shot('9-numbers');
+  await stop?.();
+});
+
+// Solves the third puzzle of each math activity, after a wrong pick where there is one.
+test('math', async ({ page, site }, info) => {
+  test.setTimeout(120_000);
+  const way = info.project.name.split(' ')[1];
+  const shot = name => page.screenshot({ path: path.join(out, `${way}-${name}.jpg`), quality: 80, type: 'jpeg' });
+  await page.goto(site);
+  const stop = way === 'landscape' ? await record(page, path.join(out, 'frames', 'math')) : null;
+  await page.getByRole('button', { name: 'Math' }).click();
+  await expectPictures(page);
+  await shot('math-0-page');
+  await press(page, 'Home');
+  for (const [i, [name, taps, help]] of [
+    ['Which has more?', '.side', 8500], ['Put together', '.work .thing', 150], ['Take away', '.work .thing', 150], ['What comes next?', '.picks .thing', 2000], ['Which is longer?', '.bar', 2000]].entries()) {
+    await press(page, 'Math');
+    await press(page, name);
+    for (let n = 0; n < 2; n++) await press(page, 'Next puzzle');
+    await page.waitForTimeout(700);
+    await shot(`math-${i + 1}-${name.toLowerCase().replace('?', '').replaceAll(' ', '-')}`);
+    const all = page.locator(taps);
+    let solved = false;
+    await expect(async () => {
+      for (const one of await all.all()) {
+        await one.click();
+        await expect(page.locator('button.glow')).toBeVisible({ timeout: help }).then(() => { solved = true; }, () => {}); // how long the help can take
+        if (solved) return;
+      }
+      throw new Error('not solved yet');
+    }).toPass({ timeout: 40_000, intervals: [120] });
+    await page.waitForTimeout(500);
+    await shot(`math-${i + 1}-${name.toLowerCase().replace('?', '').replaceAll(' ', '-')}-solved`);
+    await page.waitForTimeout(1200);
+    while (await page.locator('.math').count()) await press(page, 'Next puzzle');
+    await press(page, 'Home');
+  }
   await stop?.();
 });
