@@ -96,7 +96,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .number:empty, .number:empty + .peek { visibility: hidden; }
 
 /* The math puzzles. Like a group to count, but .work holds the activity's own things, and --size makes them fit. */
-.math { height: 100%; background: top / cover; display: grid; grid-template: "top top" auto "work result" minmax(0, 1fr) "nav nav" auto / minmax(0, 1fr) auto; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+.math { height: 100%; background: top / cover; display: grid; grid-template: "top" auto "work" minmax(0, 1fr) "nav" auto / minmax(0, 1fr); padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
 .math .top { grid-area: top; }
 .math nav { grid-area: nav; }
 .work { grid-area: work; container-type: size; display: flex; align-items: center; justify-content: center; }
@@ -106,8 +106,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .math .thing.said { outline: 9px solid var(--hot); }
 .math .number { padding: 0; }
 .number.small { --size: 104px; --lip: 9px; --shine: 11px; border-width: 6px; }
-.number.large { --size: min(20vw, 26vh, 220px); }
-.sign { font-size: 96px; line-height: 1; }
 
 /* Which has more? Each side is one large button. */
 .side { --size: min(190px, calc((50cqw - 70px) / var(--across) - 12px), calc((100cqh - 210px) / var(--down) - 12px)); flex: 1; height: 94%; margin: 0 9px; padding: 14px; border-radius: 52px; border: 8px solid transparent; background: #fffdf773; display: grid; grid-template-rows: minmax(0, 1fr) 116px; place-items: center; transition: background .15s ease-out; }
@@ -115,17 +113,25 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .side.right { border-color: var(--ink); background: var(--yellow); }
 .side.right .number { background: var(--page); }
 
-/* Put together, take away */
-[data-kind=add] .work { gap: 18px; }
-.part { --size: min(170px, calc((100cqw - 110px) / var(--across) - 13px), calc((100cqh - 140px) / var(--down) - 12px)); }
-.part { display: grid; justify-items: center; gap: 24px; grid-template-rows: calc(var(--down) * (var(--size) + 12px)) 104px; align-items: center; transition: opacity .15s ease-out; }
-.part.later { opacity: .4; }
-[data-kind=take] .work { flex-direction: column; gap: 26px; }
-[data-kind=take] .rows { --size: min(190px, calc(100cqw / var(--across) - 12px), calc((100cqh - 140px) / var(--down) - 12px)); }
-.equation { display: flex; align-items: center; gap: 20px; }
+/* Put together, take away. The signs are as large as the things. */
+.sum-work { --size: min(170px, calc((100cqw - 150px) / (var(--across) + 3.4) - 12px), calc((100cqh - 330px) / var(--down) - 12px)); flex-direction: column; justify-content: space-evenly; }
+.line, .equal { display: flex; justify-content: center; gap: 16px; }
+.part { display: grid; justify-items: center; align-items: center; gap: 20px; grid-template-rows: calc(var(--down) * (var(--size) + 12px)) 104px; }
+/* The signs and the answer stand beside the middle of the things. */
+.sign, .equal .number { margin-top: calc((var(--down) * (var(--size) + 12px) - var(--high)) / 2); }
+.sign { --high: var(--size); flex: none; width: var(--size); height: var(--size); border-radius: 29%; transition: color .15s ease-out; }
+.sign svg { display: block; width: 100%; height: 100%; stroke-width: 7; }
+.sign.said { color: var(--hot); }
+.equal .number { --high: calc(var(--size) * 1.4); flex: none; width: var(--high); height: var(--high); font-size: calc(var(--size) * .9); border-width: 6px; --lip: 11px; --shine: 13px; }
+.number.hole { visibility: visible; border-radius: 29%; background: #fffdf799; }
+.number.hole::before, .number.hole::after { content: none; }
+.number.said { outline: 8px solid var(--hot); outline-offset: 2px; }
+.number:focus-visible { border-radius: 29%; }
+.pick { --size: 136px; background: var(--page); transition: transform .15s ease-out; }
+.pick:active, button.small:active { transform: translateY(4px) scale(.97); }
+.pick.right { background: var(--yellow); }
+.sum-work .picks { --size: 136px; gap: 40px; }
 .thing.gone { opacity: .4; border: 5px dashed var(--ink); }
-.result { grid-area: result; place-self: center; display: flex; align-items: center; gap: 20px; padding: 0 10px; visibility: hidden; }
-.result.shown { visibility: visible; }
 
 /* What comes next? */
 [data-kind=next] .work { flex-direction: column; gap: 9cqh; }
@@ -171,8 +177,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
   .starts { --size: min(350px, 60vw, 26vh); flex-direction: column; gap: 24px; }
   .group { grid-template: "top" auto "field" minmax(0, 70fr) "sum" minmax(0, 30fr) "nav" auto / minmax(0, 1fr); }
   .sum { --size: min(36vw, 17vh, 230px); }
-  .math { grid-template: "top" auto "work" minmax(0, 1fr) "result" auto "nav" auto / minmax(0, 1fr); }
-  .result { height: 24vh; }
+  .sum-work { --size: min(170px, calc((100cqw - 60px) / (var(--across) + 1) - 12px), calc((100cqh - 560px) / var(--down) - 12px)); }
+  .line { flex-wrap: wrap; }
+  .equal { flex: 0 0 100%; }
+  .equal > * { margin-top: 20px !important; }
+  .equal .sign { align-self: center; }
   [data-kind=more] .work { flex-direction: column; }
   .side { --size: min(190px, calc((100cqw - 210px) / var(--across) - 12px), calc((50cqh - 70px) / var(--down) - 12px)); width: 100%; height: auto; margin: 9px 0; align-self: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 124px; }
 }

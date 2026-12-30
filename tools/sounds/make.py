@@ -25,12 +25,12 @@ VOICE, SPEED, RATE = "af_heart", 0.9, 24000
 VOWELS = dict(a="æ", e="ɛ", i="ɪ", o="ɑ", u="ʌ")
 CONSONANTS = dict(c="k", g="ɡ", j="ʤ", r="ɹ", y="j")
 LINES = dict(tap="Tap the dot.", slide="Now slide.", count="Tap and count.",
-             more="Which has more?", left="How many are left?", next="What comes next?",
-             long="Which is longer?", longer="This one is longer.",
-             takeone="Take one away.", taketwo="Take two away.", takethree="Take three away.", takefour="Take four away.", takefive="Take five away.")
+             more="Which has more?", less="Which has less?", next="What comes next?",
+             long="Which is longer?", longer="This one is longer.", short="Which is shorter?", shorter="This one is shorter.",
+             plus="Plus.", minus="Minus.", equals="Equals.")
 NUMBERS = dict(one="wˈʌn", two="tˈu", three="θɹˈi", four="fˈɔɹ", five="fˈIv", six="sˈɪks", seven="sˈɛvən", eight="ˈAt", nine="nˈIn", ten="tˈɛn")
 
-LOUD_FOR = dict.fromkeys("longer takeone takethree takefour takefive".split(), 0.95)  # one loud moment makes the rest of these too quiet
+LOUD_FOR = dict.fromkeys("longer shorter".split(), 0.95)  # one loud moment makes the rest of these too quiet
 
 LEAD = 0.395  # Kokoro's silence before a word, in seconds
 # How long the vowel of a stop lasts from its loud start. Later, the voice trails off into breath.

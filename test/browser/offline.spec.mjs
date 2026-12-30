@@ -60,7 +60,7 @@ test('counting works with the internet off', async ({ page, host }) => {
   await openMath(page, 'Count');
   await page.waitForTimeout(500);
   expect(await page.locator('.thing img').first().evaluate(i => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
-  await heard(page);
+  await expect.poll(() => heard(page)).toContain('voice/count.mp3');
   for (let i = 0; i < await page.locator('.thing').count(); i++) {
     await countThing(page, i);
     await expect.poll(() => heard(page)).toMatch(/^numbers\//);

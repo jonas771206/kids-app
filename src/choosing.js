@@ -1,35 +1,40 @@
 // The rules for picking one answer. No screen code.
-// A wrong pick is never called wrong: the child gets help, and can try again once it has been said to its end, so that guessing fast does not pay.
+// Nothing can be picked before the question has been said to its end. A wrong pick is never called wrong: the child gets help, and can try again once that has been said too. So guessing fast does not pay.
 //
-// ask() says the question. help() returns a promise that ends with the help.
+// ask() says the question and help() gives the help. Both return a promise that ends when it has been said.
 import { QUIET } from './counting.js';
 
-export function createChoosing({ right, first, ask, help, onRight }) {
+export function createChoosing({ right, ask, help, onRight }) {
   let timer = 0;
   let reminded = false;
-  let helping = false;
+  let speaking = false;
   let over = false;
 
   function wait() {
     clearTimeout(timer);
-    if (!over && !reminded && !helping) timer = setTimeout(() => { reminded = true; ask(); }, QUIET);
+    if (!over && !reminded && !speaking) timer = setTimeout(() => { reminded = true; ask(); }, QUIET);
+  }
+
+  async function listen(say) {
+    clearTimeout(timer);
+    speaking = true;
+    await say();
+    speaking = false;
+    wait();
   }
 
   return {
-    start() {
-      if (first) ask();
-      wait();
-    },
+    start: () => listen(ask),
     async touch(i) {
-      if (over || helping) return;
+      if (over || speaking) return;
       reminded = false;
+      if (i !== right) return listen(help);
+      over = true;
       clearTimeout(timer);
-      if (i === right) { over = true; onRight(); return; }
-      helping = true;
-      await help();
-      helping = false;
-      wait();
+      onRight();
     },
+    // For anything else that can be tapped to hear it.
+    hear(act) { if (!speaking) act(); },
     touched: wait,
     stop() { over = true; clearTimeout(timer); },
   };

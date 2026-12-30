@@ -99,11 +99,11 @@ test('math', async ({ page, site }, info) => {
   await shot('math-0-page');
   await press(page, 'Home');
   for (const [i, [name, taps, help]] of [
-    ['Which has more?', '.side', 8500], ['Put together', '.work .thing', 150], ['Take away', '.work .thing', 150], ['What comes next?', '.picks .thing', 2000], ['Which is longer?', '.bar', 2000]].entries()) {
+    ['More or less?', '.side', 10000], ['Put together', '.pick', 7000], ['Take away', '.pick', 7000], ['What comes next?', '.picks .thing', 2000], ['Longer or shorter?', '.bar', 2000]].entries()) {
     await press(page, 'Math');
     await press(page, name);
     for (let n = 0; n < 2; n++) await press(page, 'Next puzzle');
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(3500); // the question is over
     await shot(`math-${i + 1}-${name.toLowerCase().replace('?', '').replaceAll(' ', '-')}`);
     const all = page.locator(taps);
     let solved = false;
