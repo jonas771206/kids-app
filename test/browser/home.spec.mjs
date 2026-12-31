@@ -68,12 +68,27 @@ test('each start brings six words from the whole library, and none comes back to
   expect(Math.max(...places) - Math.min(...places)).toBeGreaterThan(40); // from all over the list
 });
 
+test('words have three letters until the switch adds longer ones, and that is remembered', async ({ page, site }) => {
+  await page.goto(site);
+  const longer = page.getByRole('switch', { name: '4-letter words' });
+  const rounds = async n => { const words = []; for (let i = 0; i < n; i++) { await start(page).press('Enter'); words.push(...await round(page)); await press(page, 'Home'); } return words; };
+  await expect(longer).toHaveAttribute('aria-checked', 'false');
+  expect((await rounds(4)).filter(w => w.length !== 3)).toEqual([]);
+  await longer.press('Enter');
+  await page.reload();
+  await expect(longer).toHaveAttribute('aria-checked', 'true');
+  const mixed = await rounds(8); // 48 of 221 words: missing either kind by chance is next to impossible
+  expect(mixed.some(w => w.length === 4) && mixed.some(w => w.length === 3)).toBe(true);
+  await longer.press('Enter');
+  expect((await rounds(2)).filter(w => w.length !== 3)).toEqual([]);
+});
+
 test('the picture switch hides pictures, and is remembered', async ({ page, site }) => {
   await openWord(page, site, 'bug');
   await expect(page.locator('.picture')).toBeVisible();
   await press(page, 'Home');
   const pictures = page.getByRole('switch', { name: 'Pictures' });
-  await expect(page.getByRole('switch')).toHaveCount(1);
+  await expect(page.getByRole('switch')).toHaveCount(2);
   await expect(pictures).toHaveAttribute('aria-checked', 'true');
   await pictures.press('Enter');
   await openWord(page, site, 'bug');

@@ -9,6 +9,9 @@ export function createDeck(words) {
   };
 }
 
+// Words of up to three letters come first. An adult adds the longer ones with a switch.
+export const isShort = word => word.word.length <= 3;
+
 function shuffled(list) {
   const pack = [...list];
   for (let i = pack.length - 1; i > 0; i--) {

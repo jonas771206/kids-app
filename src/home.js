@@ -21,5 +21,7 @@ export function showHome(root, { settings, saving, onStart, onMath, onSetting })
         el('button', { class: 'start glossy count', 'aria-label': 'Math', onclick: onMath }, '123'))),
     el('div', { class: 'settings' },
       el('p', { class: 'saving', role: 'status' }, SAVING[saving]),
-      switchButton('Pictures', 'picture', settings.pictures, on => onSetting('pictures', on)))));
+      el('div', { class: 'switches' },
+        switchButton('4-letter words', 'four', settings.fourLetters, on => onSetting('fourLetters', on)),
+        switchButton('Pictures', 'picture', settings.pictures, on => onSetting('pictures', on))))));
 }

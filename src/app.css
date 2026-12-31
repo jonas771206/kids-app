@@ -45,8 +45,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .start:active { transform: translateY(6px) scale(.98); }
 .start:focus-visible { border-radius: 29%; }
 .start.count { background: var(--blue); }
-.settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; }
+.settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .settings { position: relative; }
+.switches { display: flex; gap: 14px; margin-left: auto; }
 .saving { margin: 0; padding: 12px 22px; border-radius: 26px; background: var(--page); font-size: 18px; }
 
 /* Word card */

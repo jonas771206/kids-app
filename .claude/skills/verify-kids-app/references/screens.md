@@ -6,6 +6,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 
 - Two large buttons: "abc" starts six words, "123" opens the math page. Words and puzzles are picked by chance. No word comes back before every other word has had its turn (`src/deck.js`).
 - A friend stands on each button, and two clouds drift. They are only decoration: touching them does nothing.
+- Words have three letters. A switch, off at first, adds the 4-letter ones, and is remembered.
 - A switch hides or shows pictures, and is remembered.
 - A line for the adult says whether the app is saved for use without internet.
 - Tests: `home.spec.mjs`, `test/deck.test.mjs`
