@@ -1,5 +1,5 @@
 // The only thing the app remembers, kept on this iPad.
-const DEFAULTS = { pictures: true };
+const DEFAULTS = { pictures: true, fourLetters: false };
 
 export function loadSettings() {
   try {

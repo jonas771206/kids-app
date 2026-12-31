@@ -37,6 +37,7 @@ test('tour', async ({ page, site }, info) => {
   const shot = name => page.screenshot({ path: path.join(out, `${way}-${name}.jpg`), quality: 80, type: 'jpeg' });
 
   await inOrder(page);
+  if (words.some(w => w.length > 3)) await page.addInitScript(() => localStorage.setItem('settings', '{"fourLetters":true}'));
   await page.goto(site);
   const stop = way === 'landscape' ? await record(page, path.join(out, 'frames', 'tour')) : null;
   await expectPictures(page);

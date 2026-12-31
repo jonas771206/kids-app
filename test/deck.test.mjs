@@ -31,3 +31,21 @@ test('still deals full rounds when the words do not divide evenly, and copes wit
   for (let i = 0; i < 5; i++) assert.equal(new Set(deck.deal(6)).size, 6);
   assert.deepEqual(createDeck(['bug']).deal(6), ['bug']);
 });
+
+test('changing which words are allowed never brings one back too soon', () => {
+  const short = w => Number(w.slice(4)) < 30;
+  for (let time = 0; time < 20; time++) {
+    const deck = createDeck(LIBRARY);
+    const first = deck.deal(6, short);
+    assert.ok(first.every(short));
+    const rest = Array.from({ length: 9 }, () => deck.deal(6)).flat();
+    assert.deepEqual([...first, ...rest].sort(), [...LIBRARY].sort());
+  }
+});
+
+test('after many short rounds, the longer words come mixed in and not all at once', () => {
+  const short = w => Number(w.slice(4)) < 30;
+  const deck = createDeck(LIBRARY);
+  for (let i = 0; i < 6; i++) deck.deal(6, short); // the short words have just been shuffled again
+  assert.ok(Array.from({ length: 5 }, () => deck.deal(6)).flat().some(short));
+});

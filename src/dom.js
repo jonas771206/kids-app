@@ -17,6 +17,7 @@ const SHAPES = {
   plus: '<path d="M22 6v32M6 22h32"/>',
   minus: '<path d="M6 22h32"/>',
   equals: '<path d="M6 14h32M6 30h32"/>',
+  four: '<g fill="currentColor"><circle cx="6" cy="22" r="3"/><circle cx="16.7" cy="22" r="3"/><circle cx="27.3" cy="22" r="3"/><circle cx="38" cy="22" r="3"/></g>',
   picture: '<rect x="5" y="8" width="34" height="28" rx="5"/><circle cx="15" cy="17" r="2.5"/><path d="m8 33 10-10 6 6 5-5 8 8"/>',
 };
 

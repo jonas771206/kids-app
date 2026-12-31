@@ -1,7 +1,7 @@
 import { createActivities } from './activities.js';
 import { showCard } from './card.js';
 import { createCounting, numberSound } from './counting.js';
-import { createDeck } from './deck.js';
+import { createDeck, isShort } from './deck.js';
 import { showEnding } from './ending.js';
 import { showGroup } from './group.js';
 import { SAVING, showHome } from './home.js';
@@ -59,7 +59,7 @@ function home() {
   });
 }
 
-function startRound() { open(deck.deal(ROUND), 0); }
+function startRound() { open(deck.deal(ROUND, word => settings.fourLetters || isShort(word)), 0); }
 
 function open(list, at) {
   close();

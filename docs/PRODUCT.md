@@ -15,6 +15,7 @@ Changing any of these needs a parent's yes first.
 - Every letter is tapped before the arrow unlocks. The arrow then says only the part the finger has reached: "b", "bu", "bug".
 - The arrow has a top speed, 0.3 seconds a letter, chosen by trying several.
 - One button starts six words picked by chance from the whole list. A glow and a voice guide every word; there is no separate mode for practicing alone.
+- Words have three letters at first. A "4-letter words" switch mixes in the longer ones. An adult decides when, and the iPad remembers it.
 - Pictures are on at first. When on, they show the whole time. A switch hides them.
 - Words that end in "p" all end like "top".
 

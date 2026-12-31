@@ -201,6 +201,7 @@ test.describe('without internet', () => {
           return Response.json({ ...list, words: mine.map(word => list.words.find(w => w.word === word)) });
         };
       }, mine);
+      if (mine.some(word => word.length > 3)) await page.addInitScript(() => localStorage.setItem('settings', '{"fourLetters":true}'));
       await page.goto(host.url);
       await expect(page.getByText(READY)).toBeVisible();
       await host.turnOff();

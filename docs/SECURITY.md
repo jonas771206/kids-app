@@ -6,7 +6,7 @@ What the app stores and sends, and what must never be added. **Question** marks 
 
 Only on the iPad, and gone when the app or its website data is deleted:
 
-- One setting: pictures on or off (`src/settings.js`).
+- Two settings: pictures on or off, and 4-letter words on or off (`src/settings.js`).
 - A copy of the app itself, so that it works without internet (`src/sw.js`).
 
 It does not remember the child, the words done, any answers or how long anyone played. There are no cookies.
