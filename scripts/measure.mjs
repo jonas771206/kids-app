@@ -1,5 +1,6 @@
-// Measures how fast the app is and how much an iPad has to download. It judges nothing; the targets are in docs/PRODUCT.md.
+// Measures how fast the app is and how much an iPad has to download.
 //   npm run measure
+// Ends with 1 when a target in targets.mjs is missed. The middle value counts, because one slow moment of the computer says nothing about the app.
 import { chromium } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -8,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
 import { serve } from './serve.mjs';
+import { missed } from './targets.mjs';
 
 const TRIES = 5;
 const HOME_WIFI = { offline: false, latency: 50, downloadThroughput: 10e6 / 8, uploadThroughput: 5e6 / 8 }; // 10 Mbit/s
@@ -84,9 +86,14 @@ server.close();
 await rm(dir, { recursive: true, force: true });
 
 const mb = bytes => `${(bytes / 1e6).toFixed(1)} MB`;
+const taps = letters.map(t => t.app + t.quiet);
 console.log(`First load, on 10 Mbit/s: ${spread(loads)}
 Download, everything:     ${mb(total)} in ${files.length} files (${Object.entries(sizes).sort((a, b) => b[1] - a[1]).map(([kind, size]) => `${kind} ${mb(size)}`).join(', ')})
-Tap to sound:             ${spread(letters.map(t => t.app + t.quiet))}
+Tap to sound:             ${spread(taps)}
   of which the app:       ${spread(letters.map(t => t.app))}
   and the quiet start of the recording: ${spread(letters.map(t => t.quiet))}
 Not measured: a real iPad, Safari's engine, and the time the iPad's own sound system adds.`);
+
+const slow = missed({ load: middle(loads), download: total, tap: middle(taps) });
+console.log(slow.length ? `\nTargets missed:\n${slow.join('\n')}` : '\nAll targets are met.');
+process.exitCode = slow.length ? 1 : 0;

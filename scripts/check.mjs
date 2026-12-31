@@ -1,6 +1,6 @@
 // The one check to run before calling anything done. Runs every check, then writes report/index.html.
 //   npm run check              everything
-//   npm run check -- --quick   leaves out the browser tests, while still working on something
+//   npm run check -- --quick   leaves out the browser tests and the speed, while still working on something
 // Ends with 0 when all is well, 1 when something needs work, 2 when only a parent's ear is missing.
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -69,11 +69,13 @@ else {
   if (heard.ok) await writeFile(path.join(out, 'listen.html'), await listeningPage(root, sounds));
 }
 
-if (quick) notChecked.unshift('The browser tests were left out (--quick)');
+if (quick) notChecked.unshift('The browser tests and the speed were left out (--quick)');
 else {
   const browsers = await run('npx', ['playwright', 'test']);
   add('The app in a browser', browsers.ok, tail(browsers.text));
   if (env.CHROMIUM_PATH) notChecked.unshift("Safari's engine: not on this machine; GitHub checks it on every pull request");
+  const speed = await run('node', ['scripts/measure.mjs']); // on its own, so that nothing else slows it down
+  add('Speed and download size', speed.ok, tail(speed.text));
 }
 
 const changed = await changedWords();

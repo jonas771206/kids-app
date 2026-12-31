@@ -29,9 +29,9 @@ Changing any of these needs a parent's yes first.
 
 ## Speed
 
-Measured on 2026-12-30 with `npm run measure`, in Chromium on a cloud computer. The targets are **proposed, not agreed**, so no check enforces them yet.
+Measured on 2026-12-30 with `npm run measure`, in Chromium on a cloud computer. A parent agreed to the targets on 2026-12-31. `npm run check` fails when one is missed.
 
-| | Now | Proposed target |
+| | Now | Target |
 | --- | --- | --- |
 | First load: the start button can be pressed, nothing saved yet, 10 Mbit/s | 0.5 s | at most 1 s |
 | Download: everything saved on the iPad | 14.2 MB | at most 20 MB |
@@ -41,7 +41,6 @@ Measured on 2026-12-30 with `npm run measure`, in Chromium on a cloud computer. 
 
 ## Questions
 
-1. Are the three targets right?
-2. Is a wrong pick in math handled well? The voice helps, and never says "wrong".
-3. Are groups up to 6 to compare, and sums up to 10, the right difficulty?
-4. Do scores, stars and timers stay out for good? They are out now, as a choice of the builder.
+1. Is a wrong pick in math handled well? The voice helps, and never says "wrong".
+2. Are groups up to 6 to compare, and sums up to 10, the right difficulty?
+3. Do scores, stars and timers stay out for good? They are out now, as a choice of the builder.
