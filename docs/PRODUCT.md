@@ -21,7 +21,9 @@ Changing any of these needs a parent's yes first.
 **Math**
 - Each number is said to its end before the next tap counts.
 - The answer appears at the tap that finishes it, not after the voice.
-- Asked for on 2026-12-30, and not in the app until its own pull request is merged: every page says what to do. The comparing pages ask for more or less, longer or shorter, by chance. Plus and minus show everything at once with the numbers below and signs as large as the things, say the sum, and offer three answers.
+- Every page says its task, not only the first of a round.
+- The comparing pages ask for more or less, longer or shorter, by chance.
+- Plus and minus show everything at once, with the numbers below and signs as large as the things. The voice says "one, plus, two, equals", and the child picks from three answers.
 
 **Sounds:** none goes into the app before a parent has heard and approved it.
 
