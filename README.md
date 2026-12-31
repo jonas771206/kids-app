@@ -18,6 +18,8 @@ node scripts/serve.mjs
 
 `npm run check` runs every check and writes `report/index.html`, with pictures and a recording of the app. If there are new sounds, it also writes `report/listen.html`, for a parent to hear and approve them on a phone or iPad.
 
+`npm run measure` shows how fast the app opens and answers a tap, and how much an iPad downloads, and whether that meets the targets in `docs/PRODUCT.md`.
+
 ## Adding a word
 
 1. Make its sounds, or record them. See `tools/sounds/README.md`.

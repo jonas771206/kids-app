@@ -7,6 +7,7 @@ import path from 'node:path';
 import { approve } from '../scripts/approve.mjs';
 import { listeningPage, readAnswer } from '../scripts/listen.mjs';
 import { verdict } from '../scripts/report.mjs';
+import { missed } from '../scripts/targets.mjs';
 
 const code = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
 
@@ -59,4 +60,13 @@ test('a failed check outranks waiting for a parent', () => {
   assert.equal(verdict([ok], 0).code, 0);
   assert.equal(verdict([ok], 3).code, 2);
   assert.equal(verdict([ok, bad], 3).code, 1);
+});
+
+test('notices a missed speed target, and a number that is missing', () => {
+  const fine = { load: 1000, download: 20e6, tap: 100 };
+  assert.deepEqual(missed(fine), []);
+  assert.match(missed({ ...fine, load: 1001 }).join(), /^First load/);
+  assert.match(missed({ ...fine, download: 20.1e6 }).join(), /^Download: 20\.1 MB/);
+  assert.match(missed({ ...fine, tap: 130 }).join(), /^Tap to sound: 130 ms/);
+  assert.match(missed({ ...fine, tap: undefined }).join(), /could not be measured/);
 });

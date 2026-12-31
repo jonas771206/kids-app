@@ -9,7 +9,7 @@ description: Check a change to the Sound It Out kids app and prove that it works
 
 1. Find the screens your change touches in `references/screens.md`, and read what usually breaks there.
 2. While working: `npm run check -- --quick`.
-3. When you think it is done: `npm run check`. It takes about two minutes.
+3. When you think it is done: `npm run check`. It takes three to four minutes.
 4. If it ends with 1, find the cause, fix it, and go back to step 3.
 5. **Stop after three tries at the same problem.** Say what you tried, what you saw and what you think the cause is. Never weaken a test or a limit to get past it.
 6. Look at the pictures in `report/screens/` yourself. The tests cannot see that something is ugly or confusing.
