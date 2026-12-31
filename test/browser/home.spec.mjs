@@ -83,6 +83,24 @@ test('words have three letters until the switch adds longer ones, and that is re
   expect((await rounds(2)).filter(w => w.length !== 3)).toEqual([]);
 });
 
+test('the switches stay whole in a narrow window beside another app', async ({ page, site }) => {
+  for (const width of [320, 375, 507]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto(site);
+    const wrong = await page.locator('.switch').evaluateAll(all => all.flatMap(one => {
+      const box = one.getBoundingClientRect();
+      const parts = [...one.children].map(part => part.getBoundingClientRect()).filter(part => part.width);
+      const bad = box.left < 0 || box.right > innerWidth || one.scrollWidth > one.clientWidth
+        || parts.some((p, i) => p.left < box.left || p.right > box.right || p.top < box.top || p.bottom > box.bottom || (i && p.left < parts[i - 1].right));
+      return bad ? [one.textContent] : [];
+    }));
+    expect(wrong, `${width} wide`).toEqual([]);
+    const { y, height } = await page.getByRole('button', { name: 'Math' }).boundingBox();
+    expect(y + height, `${width} wide`).toBeLessThanOrEqual((await page.locator('.saving').boundingBox()).y);
+    expect((await page.locator('.friend').first().boundingBox()).y).toBeGreaterThanOrEqual(0);
+  }
+});
+
 test('the picture switch hides pictures, and is remembered', async ({ page, site }) => {
   await openWord(page, site, 'bug');
   await expect(page.locator('.picture')).toBeVisible();

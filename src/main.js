@@ -25,8 +25,7 @@ const { words, counting } = await (await fetch('./words.json')).json();
 const speaker = createSpeaker('./sounds/', {
   onPlay: path => { document.body.dataset.played = `${document.body.dataset.played ?? ''}${path} `; },
 });
-const allWords = createDeck(words);
-const shortWords = createDeck(words.filter(isShort));
+const deck = createDeck(words);
 const things = createDeck(counting?.things ?? []);
 const totals = createDeck(counting?.numbers.map((_, i) => i + 1) ?? []);
 let card = null;     // the word card, the group, the puzzle, the math page or the ending page, if one is open
@@ -60,7 +59,7 @@ function home() {
   });
 }
 
-function startRound() { open((settings.fourLetters ? allWords : shortWords).deal(ROUND), 0); }
+function startRound() { open(deck.deal(ROUND, word => settings.fourLetters || isShort(word)), 0); }
 
 function open(list, at) {
   close();

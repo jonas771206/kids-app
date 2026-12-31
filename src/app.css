@@ -25,7 +25,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .round:disabled { opacity: .25; }
 .round:focus-visible { border-radius: 50%; }
 .round svg { position: relative; top: -2px; width: 44px; height: 44px; stroke-width: 5; }
-.switch { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 12px 0 18px; border-radius: 32px; background: var(--page); }
+.switch { display: flex; flex: none; align-items: center; gap: 12px; height: 64px; padding: 0 12px 0 18px; border-radius: 32px; background: var(--page); }
 .switch:focus-visible { border-radius: 32px; }
 .switch svg { width: 44px; height: 44px; }
 .switch i { width: 76px; height: 44px; border-radius: 22px; background: #8b849d; position: relative; transition: background .15s ease-out; }
@@ -47,7 +47,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .start.count { background: var(--blue); }
 .settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .settings { position: relative; }
-.switches { display: flex; gap: 14px; margin-left: auto; }
+.switches { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; margin-left: auto; }
+@media (max-width: 360px) { .switch svg { display: none; } }
 .saving { margin: 0; padding: 12px 22px; border-radius: 26px; background: var(--page); font-size: 18px; }
 
 /* Word card */
@@ -186,6 +187,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
   [data-kind=more] .work { flex-direction: column; }
   .side { --size: min(190px, calc((100cqw - 210px) / var(--across) - 12px), calc((50cqh - 70px) / var(--down) - 12px)); width: 100%; height: auto; margin: 9px 0; align-self: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 124px; }
 }
+@media (orientation: portrait) and (max-width: 640px) { .starts { --size: min(60vw, 21vh); } } /* the switches need two rows */
 @media (orientation: portrait) { .card { grid-template: minmax(0, 40fr) minmax(0, 60fr) / minmax(0, 1fr); } }
 @media (max-width: 700px), (max-height: 600px) { .round { width: 64px; height: 64px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .glow, .cloud { animation: none; } }
