@@ -1,10 +1,7 @@
-// The puzzles where the child picks one answer: which has more, what comes next, which is longer.
+// The puzzles where the child picks one answer: which has more or less, what comes next, which is longer or shorter.
 import { el } from './dom.js';
 import { ROWS } from './counting.js';
-import { block, picture, showFrame } from './frame.js';
-import { answerTouch } from './touch.js';
-
-const tappable = (props, content, act, { speaker, settling }) => answerTouch(el('button', props, ...content), act, { ready: speaker.ready, busy: settling });
+import { block, picture, showFrame, tappable } from './frame.js';
 
 export function showMore(root, { puzzle: { totals, things, right }, onPick, ...rest }) {
   const things_ = totals.map((n, side) => Array.from({ length: n }, () => el('span', { class: 'thing' }, picture(things[side]))));

@@ -105,3 +105,31 @@ test('a sound stuck in frozen audio counts as failed, so the next one is not lef
   speaker.wake();
   assert.equal(await stuck, 'failed');
 });
+
+// The child can pick nothing until a question has ended, so a stalled download must not hold it up for ever.
+test('a sound that does not arrive in 3 seconds counts as failed, and is not played late', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let arrive;
+  const { audio, speaker } = rig(() => new Promise(done => { arrive = done; }));
+  let result;
+  speaker.play('voice/more.mp3').then(r => { result = r; });
+  t.mock.timers.tick(2999);
+  await settle();
+  assert.equal(result, undefined);
+  t.mock.timers.tick(1);
+  await settle();
+  assert.equal(result, 'failed');
+  arrive({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) });
+  await settle();
+  assert.equal(audio.sources.length, 0);
+});
+
+test('a sound that has begun may last longer than 3 seconds', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { audio, speaker } = rig();
+  const done = speaker.play('voice/more.mp3');
+  await settle();
+  t.mock.timers.tick(10000);
+  audio.sources[0].onended();
+  assert.equal(await done, 'ended');
+});

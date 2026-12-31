@@ -11,3 +11,5 @@ Rules that came from a mistake, so that it does not happen again.
 - A parent does not want kids to rush past the sounds. The arrow has a top speed, and a number is said to its end before the next tap counts. Give every new activity such a limit, and ask the parent how it should work.
 - A parent wants to see the answer at the very tap that finishes it, not after the voice. In counting, the number appears with the last tap.
 - When a parent says that a sound is wrong, look at the recording for the cause before saying what it is. "Six" was first blamed on its last "s", but the fault was at the start.
+- Children forget what a page is for. A parent wants every math page to say its task, not only the first of a round.
+- Adding by tapping every thing was too much work for the children. A sum shows everything at once, is said as "one, plus, two, equals", and gives three answers to pick from.

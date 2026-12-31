@@ -16,6 +16,14 @@ export function createPuzzles({ things, scenes }) {
   const all = createDeck(things);
   const sums = { add: createDeck(SUMS), take: createDeck(SUMS) };
   const colors = createDeck(COLORS);
+  // Which of two questions each puzzle asks: by chance, but each three times in a round.
+  const questions = (one, other) => createDeck([one, one, one, other, other, other]).deal(ROUND);
+  // The right number and two near it, in any order.
+  function answers(n) {
+    const near = createDeck([1, 2, 3].flatMap(d => [n - d, n + d]).filter(x => x >= 1 && x <= 10)).deal(2);
+    const options = createDeck([n, ...near]).deal(3);
+    return { options, right: options.indexOf(n) };
+  }
   const pairs = createDeck(Array.from({ length: BIGGEST }, (_, i) => Array.from({ length: i }, (_, j) => [j + 1, i + 1])).flat());
   // The scenes with enough different things to put side by side.
   const places = [...new Set(Object.values(scenes))].map(scene => ({ scene, things: things.filter(t => scenes[t] === scene) }))
@@ -24,23 +32,30 @@ export function createPuzzles({ things, scenes }) {
   const single = () => all.deal(ROUND).map(thing => ({ thing, scene: scenes[thing] }));
 
   return {
-    // Which group has more?
-    more: () => pairs.deal(ROUND).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])).map(([small, big], i) => {
-      const right = between(0, 1);
-      return { right, totals: right ? [small, big] : [big, small], ...together(i, 2) };
-    }),
+    // Which group has more, or less?
+    more() {
+      const asks = questions('more', 'less');
+      return pairs.deal(ROUND).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])).map(([small, big], i) => {
+        const right = between(0, 1);
+        const totals = (asks[i] === 'more') === (right === 1) ? [small, big] : [big, small];
+        return { ask: asks[i], right, totals, ...together(i, 2) };
+      });
+    },
     // Two groups together
     add() {
       const kinds = single();
       return ascending(sums.add.deal(ROUND)).map((total, i) => {
         const first = between(Math.max(1, total - PART), Math.min(PART, total - 1));
-        return { ...kinds[i], total, parts: [first, total - first] };
+        return { ...kinds[i], parts: [first, total - first], ...answers(total) };
       });
     },
     // Some go away
     take() {
       const kinds = single();
-      return ascending(sums.take.deal(ROUND)).map((total, i) => ({ ...kinds[i], total, away: between(1, Math.min(PART, total - 1)) }));
+      return ascending(sums.take.deal(ROUND)).map((total, i) => {
+        const away = between(1, Math.min(PART, total - 1));
+        return { ...kinds[i], parts: [total, away], ...answers(total - away) };
+      });
     },
     // What comes next in the row? It always shows the repeating part once in full, and at least two things after it.
     next: () => PATTERNS.map((pattern, i) => {
@@ -50,10 +65,14 @@ export function createPuzzles({ things, scenes }) {
       const choices = createDeck(things).deal(things.length);
       return { scene, row, choices, right: choices.indexOf(at(row.length)) };
     }),
-    // Which bar is longer?
-    long: () => GAPS.map(gap => {
-      const longer = between(80, 96), right = between(0, 1);
-      return { scene: 'picnic', right, colors: colors.deal(2), lengths: right ? [longer - gap, longer] : [longer, longer - gap] };
-    }),
+    // Which bar is longer, or shorter?
+    long() {
+      const asks = questions('long', 'short');
+      return GAPS.map((gap, i) => {
+        const longer = between(80, 96), right = between(0, 1);
+        const lengths = (asks[i] === 'long') === (right === 1) ? [longer - gap, longer] : [longer, longer - gap];
+        return { ask: asks[i], scene: 'picnic', right, colors: colors.deal(2), lengths };
+      });
+    },
   };
 }

@@ -13,7 +13,14 @@ async function open(page, site, { large = false } = {}) {
   await expect(things(page).first()).toBeVisible();
   await page.waitForTimeout(500); // the page has settled
 }
-const toGroup = async (page, n) => { while (Number(await page.locator('.group').getAttribute('data-total')) !== n) await press(page, 'Next group'); };
+// Goes to a group and waits for its "Tap and count", so that a late one is not mistaken for something else.
+async function toGroup(page, n) {
+  while (Number(await page.locator('.group').getAttribute('data-total')) !== n) {
+    await heard(page);
+    await press(page, 'Next group');
+  }
+  await expect.poll(() => page.evaluate(() => document.body.dataset.played ?? '')).toContain('voice/count.mp3');
+}
 
 test('counts in any order, then shows the number and says it again', async ({ page, site }) => {
   await open(page, site);
@@ -79,6 +86,16 @@ test('counting goes on after the iPad was locked in the middle of a number', asy
   await things(page).nth(1).click();
   await expect(page.locator('.counted')).toHaveCount(2);
   await expectHeard(page, 'numbers/one.mp3 numbers/two.mp3');
+});
+
+test('every group says "Tap and count"', async ({ page, site }) => {
+  await open(page, site);
+  for (let i = 0; i < 6; i++) {
+    await expectHeard(page, 'voice/count.mp3');
+    await heard(page);
+    await press(page, 'Next group');
+  }
+  await expect(page.locator('.ending')).toBeVisible();
 });
 
 test('a thing counts only once', async ({ page, site }) => {

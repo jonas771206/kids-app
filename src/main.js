@@ -129,7 +129,6 @@ function openGroup(groups, at) {
   });
   practice = createCounting({
     total,
-    firstGroup: at === 0,
     sayNumber: n => speaker.play(soundOf(n)),
     sayHint: () => speaker.play(VOICE.count),
     onCount: shown.count,

@@ -29,17 +29,18 @@ What a child or parent can do on each screen, which test covers it, and what usu
 
 - A group of one thing, from 1 to 10, in front of a scene that fits it (`scenes` in `data/counting.json`). Tapping a thing says the next number, in any order. A tap does nothing while a number is still being said, so kids cannot rush. It gets a white circle and never counts twice.
 - As the last one is tapped, the number appears large on a yellow block: on the right, or below the things when the iPad is upright. Then it is said again, and "next" glows.
-- Six different groups in a round, from small to large, each with another thing. "Tap and count" is said on the first group only, and once more after 8 quiet seconds.
+- Six different groups in a round, from small to large, each with another thing. "Tap and count" is said on every group, and once more after 8 quiet seconds.
 - Tests: `counting.spec.mjs`, `test/counting.test.mjs`, and one in `offline.spec.mjs`
 - Breaks: a finger that moves or lifts just after the last number; a double tap on "Count" that counts something; "10", the widest number, beside the things; leaving before the number is said again.
 
 ## The five math activities (`src/activities.js`, puzzles in `src/puzzles.js`)
 
-- Six puzzles in a round, from easy to hard. The question is said on the first puzzle, and once more after 8 quiet seconds.
-- Pick one answer (`src/choosing.js`, `src/choices.js`): "Which has more?", "What comes next?", "Which is longer?". A wrong pick is never called wrong. For "more" the voice counts both groups, for the others it asks again. No pick counts until that is over.
-- Tap and count (`src/steps.js`, `src/sums.js`): "Put together" and "Take away". The answer appears with the last tap, not after the voice. "Take two away" is said on every puzzle, because the number changes.
-- Tests: `math.spec.mjs`, `test/puzzles.test.mjs`, `test/choosing.test.mjs`, `test/steps.test.mjs`
-- Breaks: a pattern with two possible answers; 5 + 5 when the iPad is upright; leaving, or locking the iPad, while the voice counts; a double tap that picks an answer.
+- Six puzzles in a round, from easy to hard. Every puzzle says its question, and says it once more after 8 quiet seconds.
+- The child picks one answer (`src/choosing.js`). Nothing can be picked before the question has been said. A wrong pick is never called wrong: the voice helps, and then the child tries again.
+- "More or less?" and "Longer or shorter?" ask one of their two questions by chance, each three times in a round (`src/choices.js`). After a wrong pick, "more or less" counts both groups and asks again.
+- "Put together" and "Take away" show the things, the numbers below them and signs as large as the things. The voice says "one, plus, two, equals", and the child picks from three numbers (`src/sums.js`). A number below the things can be tapped to hear it. A wrong pick counts the things that make the answer. The answer appears at the tap, and then the whole sum is said.
+- Tests: `math.spec.mjs`, `test/puzzles.test.mjs`, `test/choosing.test.mjs`
+- Breaks: a pattern with two possible answers; 10 - 5 when the iPad is upright; a question that does not fit the right answer; leaving, or locking the iPad, while the voice counts; a double tap that picks an answer.
 
 ## Ending (`src/ending.js`)
 

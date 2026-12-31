@@ -14,6 +14,9 @@ const SHAPES = {
   next: '<path d="m17 9 13 13-13 13"/>',
   home: '<path d="M7 22 22 8l15 14M12 19v17h20V19"/>',
   again: '<path d="M35 14a15 15 0 1 0 2 8M36 5v10H26"/>',
+  plus: '<path d="M22 6v32M6 22h32"/>',
+  minus: '<path d="M6 22h32"/>',
+  equals: '<path d="M6 14h32M6 30h32"/>',
   picture: '<rect x="5" y="8" width="34" height="28" rx="5"/><circle cx="15" cy="17" r="2.5"/><path d="m8 33 10-10 6 6 5-5 8 8"/>',
 };
 

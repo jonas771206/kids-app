@@ -9,7 +9,7 @@ const PAUSE = 350;  // ms between the last number and the total
 export const numberSound = word => `numbers/${word}.mp3`;
 export const thingPicture = thing => `${thing}.webp`;
 
-export function createCounting({ total, firstGroup, sayNumber, sayHint, onCount, onTotal }) {
+export function createCounting({ total, sayNumber, sayHint, onCount, onTotal }) {
   const counted = new Set();
   let timer = 0;
   let reminded = false;
@@ -24,7 +24,7 @@ export function createCounting({ total, firstGroup, sayNumber, sayHint, onCount,
 
   return {
     start() {
-      if (firstGroup) sayHint();
+      sayHint();
       wait();
     },
     async touch(i) {

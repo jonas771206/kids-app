@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROWS, createCounting } from '../src/counting.js';
 
-function group(t, options) {
+// Opens a group. Unless told otherwise, the hint it starts with is not in the log.
+function group(t, { hinted = false, ...options } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const log = [];
   const counting = createCounting({
-    total: 3, firstGroup: false,
+    total: 3,
     sayNumber: async n => { log.push(`say ${n}`); return 'ended'; },
     sayHint: () => log.push('hint'),
     onCount: (i, n) => log.push(`${i} is ${n}`),
@@ -14,6 +15,7 @@ function group(t, options) {
     ...options,
   });
   counting.start();
+  if (!hinted) log.length = 0;
   return { log, counting, later: async ms => { await new Promise(setImmediate); t.mock.timers.tick(ms); await new Promise(setImmediate); } };
 }
 
@@ -58,8 +60,8 @@ test('leaving stops the total and the reminder', async t => {
   }
 });
 
-test('says what to do on the first group, and once more after 8 quiet seconds', async t => {
-  const { log, later } = group(t, { firstGroup: true });
+test('says what to do on every group, and once more after 8 quiet seconds', async t => {
+  const { log, later } = group(t, { hinted: true });
   assert.deepEqual(log, ['hint']);
   await later(8000);
   await later(20000);
