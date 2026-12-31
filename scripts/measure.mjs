@@ -18,7 +18,7 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const installed = '/opt/pw-browsers/chromium'; // see check.mjs
 const executablePath = process.env.CHROMIUM_PATH ?? (existsSync(installed) ? installed : undefined);
 const middle = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
-const spread = list => `middle ${Math.round(middle(list))} ms, slowest ${Math.round(Math.max(...list))} ms (${list.length} measured)`;
+const spread = list => !list.length ? 'nothing to measure' : `middle ${Math.round(middle(list))} ms, slowest ${Math.round(Math.max(...list))} ms (${list.length} measured)`;
 
 const dir = await mkdtemp(path.join(tmpdir(), 'kids-app-measure-'));
 const { files } = await build({ root, out: dir, draft: true });
@@ -71,14 +71,18 @@ await page.addInitScript(() => {
 await page.goto(url);
 await page.getByRole('button', { name: 'Start' }).tap();
 const letters = [];
+let silent = 0; // taps whose sound had not started before the next tap
 for (let word = 0; word < 6; word++) {
   await page.waitForTimeout(1500); // a child looks first, and the word's sounds arrive
   await page.evaluate(() => { window.taps.length = 0; });
-  for (const letter of await page.locator('.letter').all()) {
+  const buttons = await page.locator('.letter').all();
+  for (const letter of buttons) {
     await letter.tap();
     await page.waitForTimeout(700);
   }
-  letters.push(...await page.evaluate(() => window.taps));
+  const heard = await page.evaluate(() => window.taps);
+  letters.push(...heard);
+  silent += buttons.length - heard.length;
   await page.getByRole('button', { name: 'Next word' }).press('Enter');
 }
 await browser.close();
@@ -89,11 +93,11 @@ const mb = bytes => `${(bytes / 1e6).toFixed(1)} MB`;
 const taps = letters.map(t => t.app + t.quiet);
 console.log(`First load, on 10 Mbit/s: ${spread(loads)}
 Download, everything:     ${mb(total)} in ${files.length} files (${Object.entries(sizes).sort((a, b) => b[1] - a[1]).map(([kind, size]) => `${kind} ${mb(size)}`).join(', ')})
-Tap to sound:             ${spread(taps)}
+Tap to sound:             ${spread(taps)}${silent ? `, and ${silent} taps without a sound` : ''}
   of which the app:       ${spread(letters.map(t => t.app))}
   and the quiet start of the recording: ${spread(letters.map(t => t.quiet))}
 Not measured: a real iPad, Safari's engine, and the time the iPad's own sound system adds.`);
 
-const slow = missed({ load: middle(loads), download: total, tap: middle(taps) });
+const slow = missed({ load: middle(loads), download: total, tap: silent ? undefined : middle(taps) });
 console.log(slow.length ? `\nTargets missed:\n${slow.join('\n')}` : '\nAll targets are met.');
 process.exitCode = slow.length ? 1 : 0;
