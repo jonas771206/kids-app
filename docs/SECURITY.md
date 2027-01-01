@@ -47,10 +47,9 @@ Not used. Speaking practice is an idea for later. A child's voice [counts as per
 
 ## Before publishing
 
-Merging into `main` publishes the app. The build refuses any sound that a parent has not approved, and GitHub runs the tests first. GitHub itself does not stop anyone with access from merging or pushing straight to `main`.
+Merging into `main` publishes the app. The build refuses any sound that a parent has not approved, and GitHub runs the tests first. GitHub refuses anything in `main` that did not come through a pull request with passing tests, also from the owner. It does not ask for a second person's approval, so the rule that a parent decides about merging still counts.
 
 ## Questions
 
 1. Should the whole "Never add" list be fixed, so that even asking is not needed?
-2. Should GitHub refuse changes to `main` that skip a pull request and its checks? It is a setting only the owner can turn on.
-3. Will the app only ever be for your own family? If others are to use it, or it goes to the App Store, the privacy rules for children need a proper look first.
+2. Will the app only ever be for your own family? If others are to use it, or it goes to the App Store, the privacy rules for children need a proper look first.
