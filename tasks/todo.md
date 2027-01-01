@@ -5,17 +5,16 @@
 - [x] Word cards: glossy buttons and arrow, a soft scene behind the picture, plain page behind the letters
 - [x] Ending: six glossy blocks
 - [x] Tests: every picture arrives, decoration never covers a button, no thing to count without a scene
-- [ ] Seen and approved by a parent
-- [ ] Tried on the iPad
+- [x] Seen by a parent, and used by the children on the iPad (2026-12-31)
 
 # Count the things, 1 to 10
 
-- [ ] Sounds "one" to "ten" and "Tap and count", heard and approved by a parent
+- [x] Sounds "one" to "ten" and "Tap and count", heard and approved by a parent
 - [x] Counting rules, without screen code (`src/counting.js`)
 - [x] Build takes in `data/counting.json`, and refuses missing or unapproved number sounds
 - [x] Counting page, second button on the first page, and the numbers at the end
 - [x] Browser tests: each thing counts once, quick taps, leaving early, turning the iPad, no internet
-- [ ] Tried on the iPad
+- [x] Tried on the iPad
 
 # Building the first version
 
@@ -43,7 +42,7 @@
 
 - [x] Sounds, one vowel at a time, each heard and approved by a parent
 - [x] Final check of all 60 words without internet
-- [ ] Tried on the iPad
+- [x] Tried on the iPad
 
 Checked: every letter, start and whole word of all 60 words, with the internet off, in desktop browsers.
 Not checked: the new words on a real iPad; speech recognition cannot judge single letters or starts of words, so those rest on a parent's ear.
@@ -51,4 +50,4 @@ Not checked: the new words on a real iPad; speech recognition cannot judge singl
 ## Later
 
 - Practice with the microphone, when the children are older
-- Pictures for the 161 words added on 2026-12-27
+- Pictures for the 12 words without one, which are hard to draw: but, did, get, got, had, him, just, let, must, not, went, yet

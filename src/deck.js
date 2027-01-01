@@ -1,12 +1,19 @@
 // Picks words by chance, like dealing from a shuffled pack: every word has its turn before any comes back.
 export function createDeck(words) {
   let left = shuffled(words);
+  let last = []; // the round before
   return {
     // `allowed` says which words may come now. The others keep their turn for later.
     deal(count, allowed = () => true) {
-      if (left.filter(allowed).length < count) left = shuffled([...left.filter(word => !allowed(word)), ...words.filter(allowed)]);
       const dealt = left.filter(allowed).splice(0, count);
       left = left.filter(word => !dealt.includes(word));
+      if (dealt.length < count) { // all have had their turn: start again, as far as possible without the round before
+        const late = [...dealt];
+        const again = shuffled(words.filter(word => allowed(word) && !late.includes(word)));
+        dealt.push(...[...again.filter(word => !last.includes(word)), ...again.filter(word => last.includes(word))].slice(0, count - late.length));
+        left = [...shuffled([...left, ...again.filter(word => !dealt.includes(word))]), ...shuffled(late)];
+      }
+      last = [...dealt];
       return dealt;
     },
   };
