@@ -51,8 +51,8 @@ test('after many short rounds, the longer words come mixed in and not all at onc
 });
 
 test('a list that does not divide evenly still gives every one its turn first, and repeats as little as it can', () => {
-  // How many of six have to come back, when the list is this short: 11 things to count, 10 totals, 9 sums, 15 pairs, 221 words.
-  for (const [size, fewest] of [[11, 1], [10, 2], [9, 3], [15, 0], [221, 0], [12, 0]]) {
+  // How many of six have to come back, when the list is this short: 11 things to count, 10 totals, 9 sums, 15 pairs, 144 or 221 words.
+  for (const [size, fewest] of [[11, 1], [10, 2], [9, 3], [15, 0], [144, 0], [221, 0]]) {
     const list = Array.from({ length: size }, (_, i) => i);
     for (let time = 0; time < 20; time++) {
       const deck = createDeck(list);
@@ -63,5 +63,13 @@ test('a list that does not divide evenly still gives every one its turn first, a
         if (i) assert.equal(round.filter(x => rounds[i - 1].includes(x)).length, fewest, `of ${size}, in round ${i + 1}`);
       }
     }
+  }
+});
+
+test('the partners keep changing, also when a round is half of the list', () => {
+  for (const size of [4, 5, 6]) { // picnic things, meadow things and colors, two at a time
+    const deck = createDeck(Array.from({ length: size }, (_, i) => i));
+    const pairs = new Set(Array.from({ length: 400 }, () => deck.deal(2).sort().join()));
+    assert.equal(pairs.size, size * (size - 1) / 2, `every pair of ${size} comes up`);
   }
 });

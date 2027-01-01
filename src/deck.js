@@ -7,10 +7,13 @@ export function createDeck(words) {
     deal(count, allowed = () => true) {
       const dealt = left.filter(allowed).splice(0, count);
       left = left.filter(word => !dealt.includes(word));
-      if (dealt.length < count) { // all have had their turn: start again, as far as possible without the round before
+      if (dealt.length < count) { // all have had their turn, so start again
         const late = [...dealt];
+        const missing = count - late.length;
         const again = shuffled(words.filter(word => allowed(word) && !late.includes(word)));
-        dealt.push(...[...again.filter(word => !last.includes(word)), ...again.filter(word => last.includes(word))].slice(0, count - late.length));
+        // Not from the round before, unless that leaves no choice: then the same ones would meet every time.
+        const others = again.filter(word => !last.includes(word));
+        dealt.push(...(others.length > missing ? others : again).slice(0, missing));
         left = [...shuffled([...left, ...again.filter(word => !dealt.includes(word))]), ...shuffled(late)];
       }
       last = [...dealt];

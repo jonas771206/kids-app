@@ -45,7 +45,7 @@
 - [x] Tried on the iPad
 
 Checked: every letter, start and whole word of all 60 words, with the internet off, in desktop browsers.
-Not checked: the new words on a real iPad; speech recognition cannot judge single letters or starts of words, so those rest on a parent's ear.
+Not checked by computer: single letters and starts of words, which speech recognition cannot judge, so those rest on a parent's ear.
 
 ## Later
 
