@@ -1,4 +1,5 @@
 import { createActivities } from './activities.js';
+import { buildSounds, openBuilder } from './builder.js';
 import { showCard } from './card.js';
 import { createCounting, numberSound } from './counting.js';
 import { createDeck, isShort } from './deck.js';
@@ -26,9 +27,10 @@ const speaker = createSpeaker('./sounds/', {
   onPlay: path => { document.body.dataset.played = `${document.body.dataset.played ?? ''}${path} `; },
 });
 const deck = createDeck(words);
+const toBuild = createDeck(words);
 const things = createDeck(counting?.things ?? []);
 const totals = createDeck(counting?.numbers.map((_, i) => i + 1) ?? []);
-let card = null;     // the word card, the group, the puzzle, the math page or the ending page, if one is open
+let card = null;     // the word card, the word to build, the group, the puzzle, the math page or the ending page, if one is open
 let practice = null; // the rules guiding the child through that word, group or puzzle
 let saving = 'saving';
 
@@ -54,12 +56,15 @@ function home() {
     settings,
     saving,
     onStart: turn(startRound),
+    onBuild: turn(startBuilding),
     onMath: counting && turn(math),
     onSetting: (name, value) => { settings[name] = value; saveSettings(settings); home(); },
   });
 }
 
-function startRound() { open(deck.deal(ROUND, word => settings.fourLetters || isShort(word)), 0); }
+const allowed = word => settings.fourLetters || isShort(word);
+
+function startRound() { open(deck.deal(ROUND, allowed), 0); }
 
 function open(list, at) {
   close();
@@ -96,10 +101,35 @@ function open(list, at) {
   practice.start();
 }
 
-function ending(list) {
+function ending(list, more = startRound) {
   close();
   const prizes = list.map(w => ({ name: w.word, sound: joinedSound(w, w.parts.length), picture: w.picture }));
-  card = showEnding(app, { prizes, grounds: GROUNDS, speaker, more: 'More words', onMore: turn(startRound), onHome: turn(home) });
+  card = showEnding(app, { prizes, grounds: GROUNDS, speaker, more: 'More words', onMore: turn(more), onHome: turn(home) });
+}
+
+function startBuilding() {
+  const list = toBuild.deal(ROUND, allowed);
+  speaker.preload(buildSounds(list));
+  openBuild(list, 0);
+}
+
+function openBuild(list, at) {
+  close();
+  const { screen, rules } = openBuilder(app, {
+    word: list[at],
+    position: at,
+    total: list.length,
+    pictures: settings.pictures,
+    ground: GROUNDS[at % GROUNDS.length],
+    speaker,
+    settling,
+    onNext: turn(() => (at + 1 < list.length ? openBuild(list, at + 1) : ending(list, startBuilding))),
+    onBack: turn(() => openBuild(list, at - 1)),
+    onHome: turn(home),
+  });
+  card = screen;
+  practice = rules;
+  practice.start();
 }
 
 const soundOf = n => numberSound(counting.numbers[n - 1]);

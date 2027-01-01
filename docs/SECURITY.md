@@ -16,7 +16,7 @@ It does not remember the child, the words done, any answers or how long anyone p
 Nothing about the child or how the app is used. It only asks its own web address for its own files.
 
 - `src/index.html` has a rule (Content-Security-Policy) that stops the page from loading from another address, or sending to one in the background. It does not stop a link or a form that leads away, so never add those.
-- A test in `test/browser/offline.spec.mjs` fails if another address is asked for anything while a word and each of the six math activities are opened and the app is saved.
+- A test in `test/browser/offline.spec.mjs` fails if another address is asked for anything while a word, a word to build and each of the six math activities are opened and the app is saved.
 - The app contains no code from others. Playwright is used only for testing, and is not published.
 
 GitHub hosts the app and [logs the internet address of every visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for security. The app cannot turn that off.

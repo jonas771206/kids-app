@@ -88,6 +88,37 @@ test('tour', async ({ page, site }, info) => {
   await stop?.();
 });
 
+// Builds the first word, after one wrong letter.
+test('build', async ({ page, site }, info) => {
+  test.setTimeout(60_000);
+  const way = info.project.name.split(' ')[1];
+  const shot = name => page.screenshot({ path: path.join(out, `${way}-${name}.jpg`), quality: 80, type: 'jpeg' });
+  await inOrder(page);
+  await page.goto(site);
+  const stop = way === 'landscape' ? await record(page, path.join(out, 'frames', 'build')) : null;
+  await page.getByRole('button', { name: 'Build words' }).click();
+  await expectPictures(page);
+  await page.waitForTimeout(3000); // the question is over
+  await shot('build-1-question');
+  const word = await page.locator('.build').getAttribute('data-build');
+  const tap = letter => page.locator('.tile:enabled', { hasText: letter }).first().click();
+  await tap(word.at(-1));
+  await page.waitForTimeout(2500);
+  for (const [at, letter] of [...word].entries()) {
+    await expect(async () => { await tap(letter); await expect(page.locator('.place-for').nth(at)).toHaveText(letter, { timeout: 50 }); }).toPass({ intervals: [100] });
+    if (!at) { await page.waitForTimeout(900); await shot('build-2-first-letter'); }
+  }
+  await expect(page.locator('button.glow')).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(300);
+  await shot('build-3-built');
+  await page.evaluate(() => localStorage.setItem('settings', '{"fourLetters":true,"pictures":false}'));
+  await page.reload();
+  await press(page, 'Build words');
+  await page.waitForTimeout(600);
+  await shot('build-4-without-pictures');
+  await stop?.();
+});
+
 // Solves the third puzzle of each math activity, after a wrong pick where there is one.
 test('math', async ({ page, site }, info) => {
   test.setTimeout(120_000);

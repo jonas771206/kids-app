@@ -1,6 +1,6 @@
 # Sound It Out
 
-An iPad app that helps young children learn to read. A child taps each letter to hear its sound, then slides along an arrow to build the whole word. The arrow unlocks once every letter has been tapped. It also has six math activities: counting to 10, which group has more or less, plus, minus, what comes next in a row, and which bar is longer or shorter. It has no ads, accounts or tracking, and it works without internet.
+An iPad app that helps young children learn to read. A child taps each letter to hear its sound, then slides along an arrow to build the whole word. The arrow unlocks once every letter has been tapped. Children can also build a word themselves from its loose letters. It also has six math activities: counting to 10, which group has more or less, plus, minus, what comes next in a row, and which bar is longer or shorter. It has no ads, accounts or tracking, and it works without internet.
 
 ## Trying it on a computer
 
