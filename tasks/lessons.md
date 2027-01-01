@@ -13,3 +13,4 @@ Rules that came from a mistake, so that it does not happen again.
 - When a parent says that a sound is wrong, look at the recording for the cause before saying what it is. "Six" was first blamed on its last "s", but the fault was at the start.
 - Children forget what a page is for. A parent wants every math page to say its task, not only the first of a round.
 - Adding by tapping every thing was too much work for the children. A sum shows everything at once, is said as "one, plus, two, equals", and gives three answers to pick from.
+- The browser tests played the app's sounds through the parent's speakers. Every browser test now starts from `silent` in `test/browser/app.mjs`, and `test/silent.test.mjs` checks that. Never play a sound aloud on the computer without asking.

@@ -38,13 +38,16 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .cloud { position: absolute; left: 3%; top: 5%; width: min(210px, 17vw); animation: drift 7s ease-in-out infinite alternate; }
 .cloud.right { left: auto; right: 3%; animation-delay: -4s; }
 @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
-.starts { --size: min(350px, 38vw, 46vh); position: relative; place-self: center; display: flex; justify-content: center; gap: 60px; }
+.starts { --size: min(350px, 26vw, 46vh); position: relative; place-self: center; display: flex; justify-content: center; gap: 48px; }
 /* A friend stands on each button, its feet just behind the top edge. */
 .friend { display: block; width: calc(var(--size) * .52); height: calc(var(--size) * .46); margin: 0 auto calc(var(--size) * -.05); object-fit: contain; object-position: bottom; pointer-events: none; }
 .start { padding-bottom: 6%; --lip: 24px; --shine: 32px; width: var(--size); height: var(--size); font-size: calc(var(--size) * .37); line-height: 1; border-radius: 29%; background: var(--hot); color: var(--page); border: 10px solid var(--ink); display: grid; place-items: center; transition: transform .15s ease-out; }
 .start:active { transform: translateY(6px) scale(.98); }
 .start:focus-visible { border-radius: 29%; }
 .start.count { background: var(--blue); }
+.build-start { padding: 3% 0 0; background: #4fae3a; display: flex; align-items: center; justify-content: center; gap: 3%; font-size: calc(var(--size) * .26); }
+.build-start span { width: 28%; aspect-ratio: .84; display: grid; place-items: center; border-radius: 22%; border: 5px solid var(--ink); background: var(--yellow); color: var(--ink); }
+.build-start span:empty { border-style: dashed; background: #e9f8da; }
 .settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .settings { position: relative; }
 .switches { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; margin-left: auto; }
@@ -79,6 +82,29 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .place { display: flex; gap: 12px; padding: 12px 18px; border-radius: 26px; background: var(--page); }
 .place i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; }
 .place .here { background: var(--hot); }
+
+/* Building a word: the places for its letters, and the loose letters below */
+.bench { --size: min(170px, calc(100cqw / var(--letters) - 16px), calc((100cqh - 240px) / 2)); place-self: center; display: grid; gap: 36px; }
+.places, .tiles { display: flex; justify-content: center; gap: 16px; }
+.place-for, .tile { flex: none; width: var(--size); height: var(--size); display: grid; place-items: center; border-radius: 26%; font-size: calc(var(--size) * .68); line-height: 1; }
+/* Keep the yellow tiles on cream, even when the page itself is yellow. */
+.build.plain .bench { padding: 32px; border-radius: 64px; background: var(--page); --size: min(170px, calc((100cqw - 64px) / var(--letters) - 16px), calc((100cqh - 288px) / 2)); }
+.place-for { background: #e5f4ff; border: 5px solid #7395bc; box-shadow: inset 0 9px #c8e4fa; }
+.place-for.glow { background: #fff3ce; border-color: var(--hot); }
+.place-for.full { border: none; background: none; box-shadow: none; }
+.place-for.said, .tile.said,
+.bench:has(.tile:disabled.said) .full:not(:has(+ .full)) { color: var(--hot); }
+.tile { isolation: isolate; padding-bottom: calc(var(--size) * .12); font-size: calc(var(--size) * .61); --lip: calc(var(--size) * .07); --shine: calc(var(--size) * .055); border: 6px solid var(--ink); background: var(--yellow); transition: transform .15s ease-out, opacity .15s ease-out; }
+.tile::after { z-index: -1; }
+.tile:focus-visible { border-radius: 26%; }
+.tile:active { transform: translateY(4px) scale(.97); }
+@media (prefers-reduced-motion: reduce) { .build button:active, .build-start:active { transform: none; } }
+.tile:disabled { opacity: 0; cursor: default; }
+
+/* Join the letters during the pause before the read-back. */
+.built .tiles { display: none; }
+.built .places { gap: 0; }
+.built .place-for { width: auto; height: auto; font-size: calc(var(--size) * 1.16); line-height: 1.4; }
 
 /* A group to count */
 .group { height: 100%; background: top / cover; display: grid; grid-template: "top top" auto "field sum" minmax(0, 1fr) "nav nav" auto / minmax(0, 72fr) minmax(0, 28fr); padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
@@ -176,7 +202,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 
 @media (orientation: portrait) { .prizes { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); } }
 @media (orientation: portrait) {
-  .starts { --size: min(350px, 60vw, 26vh); flex-direction: column; gap: 24px; }
+  .starts { --size: min(350px, 38vw, 26vh); flex-wrap: wrap; gap: 24px 16px; }
   .group { grid-template: "top" auto "field" minmax(0, 70fr) "sum" minmax(0, 30fr) "nav" auto / minmax(0, 1fr); }
   .sum { --size: min(36vw, 17vh, 230px); }
   .sum-work { --size: min(170px, calc((100cqw - 60px) / (var(--across) + 1) - 12px), calc((100cqh - 560px) / var(--down) - 12px)); }
@@ -187,7 +213,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
   [data-kind=more] .work { flex-direction: column; }
   .side { --size: min(190px, calc((100cqw - 210px) / var(--across) - 12px), calc((50cqh - 70px) / var(--down) - 12px)); width: 100%; height: auto; margin: 9px 0; align-self: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 124px; }
 }
-@media (orientation: portrait) and (max-width: 640px) { .starts { --size: min(60vw, 21vh); } } /* the switches need two rows */
+@media (orientation: portrait) and (max-width: 640px) { .starts { --size: min(38vw, 21vh); } } /* the switches need two rows */
 @media (orientation: portrait) { .card { grid-template: minmax(0, 40fr) minmax(0, 60fr) / minmax(0, 1fr); } }
 @media (max-width: 700px), (max-height: 600px) { .round { width: 64px; height: 64px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .glow, .cloud { animation: none; } }

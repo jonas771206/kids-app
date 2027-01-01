@@ -4,7 +4,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 
 ## Start page (`src/home.js`)
 
-- Two large buttons: "abc" starts six words, "123" opens the math page. Words and puzzles are picked by chance. No word comes back before every other word has had its turn (`src/deck.js`). The things, totals and sums in math follow the same rule, but their lists are so short that a few return in the next round.
+- Three large buttons: "abc" starts six words to read, the letter tiles start six words to build, and "123" opens the math page. Words and puzzles are picked by chance. No word comes back before every other word has had its turn (`src/deck.js`). The things, totals and sums in math follow the same rule, but their lists are so short that a few return in the next round.
 - A friend stands on each button, and two clouds drift. They are only decoration: touching them does nothing.
 - Words have three letters. A switch, off at first, adds the 4-letter ones, and is remembered.
 - A switch hides or shows pictures, and is remembered.
@@ -20,6 +20,15 @@ What a child or parent can do on each screen, which test covers it, and what usu
 - The picture shows from the start, and says the word only once it is built.
 - Tests: `card.spec.mjs`, `practice.spec.mjs`, `test/slide.test.mjs`, `test/practice.test.mjs`
 - Breaks: very fast slides, a second finger or a palm, turning the iPad halfway, a double tap just after the page opens, a part still said after leaving the word.
+
+## Building a word (`src/builder.js`, rules in `src/building.js`)
+
+- "Build the word" and then the word is said on every page, and once more after 8 quiet seconds. The place to fill glows.
+- The loose letters are those of the word, never in the right order. A tap says the letter. The next letter moves into its place at the tap; any other stays, and the word is said again.
+- A tap does nothing while something is being said. After the last letter, every sound and then the word is said, and "next" glows.
+- The picture says the word again, whenever nothing else is being said. Without a picture, a round button does.
+- Tests: `build.spec.mjs`, `test/building.test.mjs`
+- Breaks: two equal letters ("mom"); a double tap on the start button that puts a letter in; leaving, or locking the iPad, while the word is said; four letters on a narrow iPad.
 
 ## Math page (`src/math.js`)
 

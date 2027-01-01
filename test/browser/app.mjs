@@ -1,5 +1,5 @@
 // Shared set-up: builds a draft of the real app once per worker and serves it.
-import { test as base, expect } from '@playwright/test';
+import { test as playwright, expect } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -10,7 +10,25 @@ import { serve } from '../../scripts/serve.mjs';
 export { expect };
 export const root = fileURLToPath(new URL('../..', import.meta.url));
 
-export const test = base.extend({
+// Every browser test starts from this one, because it is silent: sounds run as usual, but nothing comes out of the speakers.
+export const silent = playwright.extend({
+  context: async ({ context }, use) => {
+    await context.addInitScript(() => {
+      const { connect } = AudioNode.prototype;
+      AudioNode.prototype.connect = function (to, ...rest) {
+        if (!(to instanceof AudioDestinationNode)) return connect.call(this, to, ...rest);
+        const mute = to.context.createGain();
+        mute.gain.value = 0;
+        connect.call(mute, to);
+        window.muted = (window.muted ?? 0) + 1;
+        return connect.call(this, mute);
+      };
+    });
+    await use(context);
+  },
+});
+
+export const test = silent.extend({
   site: [async ({}, use) => {
     const dir = await mkdtemp(path.join(tmpdir(), 'kids-app-site-'));
     await build({ root, out: dir, draft: true });

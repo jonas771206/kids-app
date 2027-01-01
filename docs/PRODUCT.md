@@ -19,6 +19,12 @@ Changing any of these needs a parent's yes first.
 - Pictures are on at first. When on, they show the whole time. A switch hides them.
 - Words that end in "p" all end like "top".
 
+**Building words**
+- The voice says "Build the word" and then the word, on every page. The child puts its loose letters in order.
+- Only the letters of the word are there, mixed, and none extra at first.
+- A tap says the letter's sound. A letter that does not come next stays where it is, and the word is said again.
+- At the end every sound is said once more, then the word. The 4-letter and picture switches count here too.
+
 **Math**
 - Each number is said to its end before the next tap counts.
 - The answer appears at the tap that finishes it, not after the voice.

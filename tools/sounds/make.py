@@ -24,7 +24,7 @@ VOICE, SPEED, RATE = "af_heart", 0.9, 24000
 
 VOWELS = dict(a="æ", e="ɛ", i="ɪ", o="ɑ", u="ʌ")
 CONSONANTS = dict(c="k", g="ɡ", j="ʤ", r="ɹ", y="j")
-LINES = dict(tap="Tap the dot.", slide="Now slide.", count="Tap and count.",
+LINES = dict(tap="Tap the dot.", slide="Now slide.", build="Build the word.", count="Tap and count.",
              more="Which has more?", less="Which has less?", next="What comes next?",
              long="Which is longer?", longer="This one is longer.", short="Which is shorter?", shorter="This one is shorter.",
              plus="Plus.", minus="Minus.", equals="Equals.")

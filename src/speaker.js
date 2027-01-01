@@ -71,3 +71,13 @@ export function createSpeaker(base, {
 
   return { play, stop, wake, ready, paused: () => { doubtful = true; }, preload: paths => { for (const p of paths) load(p).catch(() => {}); } };
 }
+
+// Says sounds one after another, showing each as it is said, and then show(-1). Ends early, with false, when the child leaves or another sound takes over.
+export async function sayInTurn(speaker, screen, sounds, show = () => {}) {
+  for (const [i, sound] of sounds.entries()) {
+    show(i);
+    if (await speaker.play(sound) === 'stopped' || screen.gone()) return false;
+  }
+  show(-1);
+  return true;
+}

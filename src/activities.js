@@ -5,6 +5,7 @@ import { createChoosing } from './choosing.js';
 import { numberSound, thingPicture } from './counting.js';
 import { el } from './dom.js';
 import { createPuzzles } from './puzzles.js';
+import { sayInTurn } from './speaker.js';
 import { showAdd, showTake } from './sums.js';
 
 const PAUSE = 350; // ms between two things that are said
@@ -17,15 +18,7 @@ export function createActivities({ root, speaker, settling, counting }) {
   const number = n => numberSound(counting.numbers[n - 1]);
   const numbers = counting.numbers.map(numberSound);
 
-  // Says sounds one after another, showing each as it is said. Ends early, with false, when the child leaves or another sound takes over.
-  async function sayAll(screen, sounds, show = () => {}) {
-    for (const [i, sound] of sounds.entries()) {
-      show(i);
-      if (await speaker.play(sound) === 'stopped' || screen.gone()) return false;
-    }
-    show(-1);
-    return true;
-  }
+  const sayAll = (...args) => sayInTurn(speaker, ...args);
   const countTo = n => numbers.slice(0, n);
 
   // ask, help and reward say what they have to through the screen. Without help, the question is asked again.
