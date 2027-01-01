@@ -7,10 +7,10 @@
 import { QUIET } from './counting.js';
 import { shuffled } from './deck.js';
 
-// Never in the right order, because then no thinking would be needed.
+// Mixes the letters of a word, each { text, sound }. Never in the right order, because then no thinking would be needed.
 export function mixed(letters) {
   const tiles = shuffled(letters);
-  return tiles.join() === letters.join() ? [...tiles.slice(1), tiles[0]] : tiles;
+  return tiles.every((tile, i) => tile.text === letters[i].text) ? [...tiles.slice(1), tiles[0]] : tiles;
 }
 
 export function createBuilding({ letters, tiles, ask, sayLetter, sayWord, sayWhole, place, glow }) {

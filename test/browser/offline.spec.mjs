@@ -1,15 +1,14 @@
-import { test as base, expect } from '@playwright/test';
 import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build } from '../../scripts/build.mjs';
 import { serve } from '../../scripts/serve.mjs';
-import { arrive, arrow, countThing, expectHeard, heard, inOrder, openMath, openWord, root, tapLetters, press } from './app.mjs';
+import { arrive, arrow, countThing, expectHeard, heard, inOrder, expect, openMath, openWord, root, silent, tapLetters, press } from './app.mjs';
 
 const READY = 'Ready without internet';
 
 // Every test here gets its own server, so that it can be switched off or updated.
-const test = base.extend({
+const test = silent.extend({
   host: async ({}, use) => {
     const temp = await mkdtemp(path.join(tmpdir(), 'kids-app-offline-'));
     const dir = path.join(temp, 'v1');

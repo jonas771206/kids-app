@@ -26,7 +26,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 - "Build the word" and then the word is said on every page, and once more after 8 quiet seconds. The place to fill glows.
 - The loose letters are those of the word, never in the right order. A tap says the letter. The next letter moves into its place at the tap; any other stays, and the word is said again.
 - A tap does nothing while something is being said. After the last letter, every sound and then the word is said, and "next" glows.
-- The picture says the word again at any time. Without a picture, a round button does.
+- The picture says the word again, whenever nothing else is being said. Without a picture, a round button does.
 - Tests: `build.spec.mjs`, `test/building.test.mjs`
 - Breaks: two equal letters ("mom"); a double tap on the start button that puts a letter in; leaving, or locking the iPad, while the word is said; four letters on a narrow iPad.
 

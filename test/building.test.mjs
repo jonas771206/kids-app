@@ -81,8 +81,8 @@ test('leaving stops the reminder, the taps and the glow', async t => {
 
 test('the loose letters are the letters of the word, and never in the right order', () => {
   for (const word of ['cup', 'mom', 'dad', 'plum']) for (let i = 0; i < 200; i++) {
-    const letters = [...word], tiles = mixed(letters);
-    assert.deepEqual([...tiles].sort(), [...letters].sort());
+    const tiles = mixed([...word].map(text => ({ text, sound: text }))).map(t => t.text);
+    assert.deepEqual([...tiles].sort(), [...word].sort());
     assert.notEqual(tiles.join(''), word);
   }
 });
