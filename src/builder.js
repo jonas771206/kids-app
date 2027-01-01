@@ -58,6 +58,7 @@ export function openBuilder(root, { word, position, total, pictures, ground, spe
     sayLetter: i => say([letterSound(tiles[i])], at => mark(loose, at < 0 ? at : i)),
     sayWord: () => say([wordSound(word)]),
     async sayWhole() {
+      page.classList.add('built');
       await pause();
       return !gone && say([...word.parts.map(letterSound), wordSound(word)], at => mark(places, at));
     },

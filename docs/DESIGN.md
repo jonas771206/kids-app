@@ -10,6 +10,7 @@ A parent chose the glossy cartoon look over pencil sketches, and cartoon word pi
 - **Colors:** plum `--ink` for text and outlines, cream `--page`, red `--hot` for what is active, `--yellow` for answers and the first page, `--blue` for "next". Each word gets one of six flat ground colors.
 - **Buttons:** thick plum outline, darker lower edge, light bar near the top (`.glossy`). Round ones are for moving about.
 - **Word pictures:** bold sticker with an even plum outline, flat bright colors, few details, no words or numbers in it, clear at 3 cm, see-through background.
+- **Building a word:** loose letters are yellow tiles, always on cream; empty places are light blue, and the one to fill is red. The finished letters join into one word, and the tiles are gone.
 - **Scenes:** soft and without outlines. Never loose objects such as shells or stones, because a child may count them. The side with the letters stays plain, so that the child looks at the letters.
 
 ## For small hands
@@ -38,5 +39,5 @@ Show a parent a picture or recording first. `npm run check` puts every screen in
 
 ## Questions
 
-1. The first page has "abc" and "123" with a ladybug and a pig on top. The builder chose that. Does it stay?
+1. The first page has "abc", letter tiles and "123", with a ladybug, a bear and a pig on top. The builder chose that. Does it stay?
 2. The six groups in counting go from small to large. Is that right, or by chance?
