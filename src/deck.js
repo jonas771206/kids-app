@@ -11,9 +11,10 @@ export function createDeck(words) {
         const late = [...dealt];
         const missing = count - late.length;
         const again = shuffled(words.filter(word => allowed(word) && !late.includes(word)));
-        // Not from the round before, unless that leaves no choice: then the same ones would meet every time.
+        // Those from the round before come last, unless that forces the whole round: then the same ones would meet every time.
         const others = again.filter(word => !last.includes(word));
-        dealt.push(...(others.length > missing ? others : again).slice(0, missing));
+        const forced = !late.length && others.length === missing;
+        dealt.push(...(forced ? again : [...others, ...again.filter(word => last.includes(word))]).slice(0, missing));
         left = [...shuffled([...left, ...again.filter(word => !dealt.includes(word))]), ...shuffled(late)];
       }
       last = [...dealt];
