@@ -16,7 +16,7 @@ It does not remember the child, the words done, any answers or how long anyone p
 Nothing about the child or how the app is used. It only asks its own web address for its own files.
 
 - `src/index.html` has a rule (Content-Security-Policy) that stops the page from loading from another address, or sending to one in the background. It does not stop a link or a form that leads away, so never add those.
-- A test in `test/browser/offline.spec.mjs` fails if another address is asked for anything while a word is opened and the app is saved. It does not go through the math pages.
+- A test in `test/browser/offline.spec.mjs` fails if another address is asked for anything while a word and each of the six math activities are opened and the app is saved.
 - The app contains no code from others. Playwright is used only for testing, and is not published.
 
 GitHub hosts the app and [logs the internet address of every visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for security. The app cannot turn that off.
@@ -47,10 +47,9 @@ Not used. Speaking practice is an idea for later. A child's voice [counts as per
 
 ## Before publishing
 
-Merging into `main` publishes the app. The build refuses any sound that a parent has not approved, and GitHub runs the tests first. GitHub itself does not stop anyone with access from merging or pushing straight to `main`.
+Merging into `main` publishes the app. The build refuses any sound that a parent has not approved, and GitHub runs the tests first. GitHub refuses anything in `main` that did not come through a pull request with passing tests, also from the owner. It does not ask for a second person's approval, so the rule that a parent decides about merging still counts.
 
 ## Questions
 
 1. Should the whole "Never add" list be fixed, so that even asking is not needed?
-2. Should GitHub refuse changes to `main` that skip a pull request and its checks? It is a setting only the owner can turn on.
-3. Will the app only ever be for your own family? If others are to use it, or it goes to the App Store, the privacy rules for children need a proper look first.
+2. Will the app only ever be for your own family? If others are to use it, or it goes to the App Store, the privacy rules for children need a proper look first.

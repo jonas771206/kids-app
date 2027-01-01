@@ -148,6 +148,13 @@ test('asks nothing of any other address', async ({ page, host }) => {
   await openWord(page, host.url, 'bug');
   await press(page, 'Home');
   await expect(page.getByText(READY)).toBeVisible();
+  for (const name of ['Count', 'More or less?', 'Put together', 'Take away', 'What comes next?', 'Longer or shorter?']) {
+    await heard(page);
+    await press(page, 'Math');
+    await press(page, name);
+    await expect.poll(() => heard(page), `${name} has begun`).toMatch(/^(voice|numbers)\//);
+    await press(page, 'Home');
+  }
   expect(outside).toEqual([]);
 });
 
