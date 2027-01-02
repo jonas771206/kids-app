@@ -1,6 +1,6 @@
 @font-face { font-family: Andika; font-weight: 700; src: url(./fonts/andika.woff2) format("woff2"); }
 
-:root { color-scheme: light; --ink: #221c35; --page: #fffdf7; --hot: #e23d2f; --yellow: #ffd23f; --blue: #1f7ae0; --gap: 18px; }
+:root { color-scheme: light; --ink: #221c35; --page: #fffdf7; --hot: #e23d2f; --deep: #b42821; --yellow: #ffd23f; --blue: #1f7ae0; --gap: 18px; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { touch-action: none; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 body { background: var(--page); color: var(--ink); font: 700 20px/1.25 Andika, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -39,10 +39,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .cloud.right { left: auto; right: 3%; animation-delay: -4s; }
 @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 .starts { --size: min(350px, 26vw, 46vh); position: relative; place-self: center; display: flex; justify-content: center; gap: 48px; }
-/* A friend stands on each button, its feet just behind the top edge. */
-.friend { display: block; width: calc(var(--size) * .52); height: calc(var(--size) * .46); margin: 0 auto calc(var(--size) * -.05); object-fit: contain; object-position: bottom; pointer-events: none; }
+/* A friend stands on each button, its feet just behind the top edge. A touch on it presses the button. */
+.friend { display: block; width: calc(var(--size) * .52); height: calc(var(--size) * .46); margin: 0 auto calc(var(--size) * -.05); object-fit: contain; object-position: bottom; cursor: pointer; }
 .start { padding-bottom: 6%; --lip: 24px; --shine: 32px; width: var(--size); height: var(--size); font-size: calc(var(--size) * .37); line-height: 1; border-radius: 29%; background: var(--hot); color: var(--page); border: 10px solid var(--ink); display: grid; place-items: center; transition: transform .15s ease-out; }
-.start:active { transform: translateY(6px) scale(.98); }
+.start:active, .friend:active + .start { transform: translateY(6px) scale(.98); }
 .start:focus-visible { border-radius: 29%; }
 .start.count { background: var(--blue); }
 .build-start { padding: 3% 0 0; background: #4fae3a; display: flex; align-items: center; justify-content: center; gap: 3%; font-size: calc(var(--size) * .26); }
@@ -61,7 +61,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .picture img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
 .page { container-type: size; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) 18px; }
 .card.plain { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-.card.plain .page { background: var(--ground); padding-left: max(18px, env(safe-area-inset-left)); }
+/* On a colored page, and on yellow, only the deep red stands out enough. */
+.card.plain .page { --hot: var(--deep); background: var(--ground); padding-left: max(18px, env(safe-area-inset-left)); }
 .top, nav { display: flex; align-items: center; justify-content: space-between; }
 /* The word is as large as fits: by width for its letters, or by the height left over. */
 .middle { place-self: center; font-size: min(calc(118cqw / var(--letters)), calc((100cqh - 350px) / 1.62)); display: grid; gap: 6px; }
@@ -72,33 +73,35 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .letter.lit, .letter.reached { color: var(--hot); }
 .letter.lit .dot, .letter.reached .dot { transform: scale(1.4); }
 .arrow { height: 100px; position: relative; touch-action: none; cursor: grab; }
-.arrow i { position: absolute; left: 0; top: 50%; width: 100%; height: 18px; margin-top: -9px; border-radius: 9px; background: currentColor; opacity: .22; }
+.arrow i { position: absolute; left: 0; top: 50%; width: 100%; height: 18px; margin-top: -9px; border-radius: 9px; background: currentColor; opacity: .6; }
 .arrow .fill { width: 0; background: var(--hot); opacity: 1; }
-.arrow svg { position: absolute; right: -20px; top: 50%; width: 64px; height: 64px; margin-top: -32px; stroke-width: 8; opacity: .5; }
+.arrow svg { position: absolute; right: -20px; top: 50%; width: 64px; height: 64px; margin-top: -32px; stroke-width: 8; }
 .knob { position: absolute; left: 0; top: 50%; width: 68px; height: 68px; margin: -34px; border-radius: 50%; background: var(--hot); border: 5px solid var(--ink); }
 .arrow[aria-disabled=true] { cursor: default; }
 .arrow[aria-disabled=true] .knob { background: var(--page); opacity: .3; }
-.arrow[aria-disabled=true] svg { opacity: .22; }
+.arrow[aria-disabled=true] svg, .arrow[aria-disabled=true] i { opacity: .22; }
 .place { display: flex; gap: 12px; padding: 12px 18px; border-radius: 26px; background: var(--page); }
 .place i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; }
 .place .here { background: var(--hot); }
 
-/* Building a word: the places for its letters, and the loose letters below */
-.bench { --size: min(170px, calc(100cqw / var(--letters) - 16px), calc((100cqh - 240px) / 2)); place-self: center; display: grid; gap: 36px; }
+/* Building a word: the places for its letters, and the loose letters below. The glow around those needs 31px on each side, and .page gives 18. */
+.bench { --size: min(170px, calc((100cqw - 12px) / var(--letters) - 16px), calc((100cqh - 252px) / 2)); place-self: center; display: grid; gap: 48px; }
 .places, .tiles { display: flex; justify-content: center; gap: 16px; }
 .place-for, .tile { flex: none; width: var(--size); height: var(--size); display: grid; place-items: center; border-radius: 26%; font-size: calc(var(--size) * .68); line-height: 1; }
 /* Keep the yellow tiles on cream, even when the page itself is yellow. */
-.build.plain .bench { padding: 32px; border-radius: 64px; background: var(--page); --size: min(170px, calc((100cqw - 64px) / var(--letters) - 16px), calc((100cqh - 288px) / 2)); }
+.build.plain .bench { padding: 42px; border-radius: 74px; background: var(--page); --size: min(170px, calc((100cqw - 84px) / var(--letters) - 16px), calc((100cqh - 320px) / 2)); }
 .place-for { background: #e5f4ff; border: 5px solid #7395bc; box-shadow: inset 0 9px #c8e4fa; }
-.place-for.glow { background: #fff3ce; border-color: var(--hot); }
+.place-for.to-fill { background: #fff3ce; border: 10px solid var(--hot); box-shadow: none; }
 .place-for.full { border: none; background: none; box-shadow: none; }
 .place-for.said, .tile.said,
 .bench:has(.tile:disabled.said) .full:not(:has(+ .full)) { color: var(--hot); }
+/* Room for the glow around all the loose letters. */
+.tiles { padding: 12px; margin: -12px; border-radius: calc(var(--size) * .26 + 12px); }
+.tile.said { color: var(--deep); }
 .tile { isolation: isolate; padding-bottom: calc(var(--size) * .12); font-size: calc(var(--size) * .61); --lip: calc(var(--size) * .07); --shine: calc(var(--size) * .055); border: 6px solid var(--ink); background: var(--yellow); transition: transform .15s ease-out, opacity .15s ease-out; }
 .tile::after { z-index: -1; }
 .tile:focus-visible { border-radius: 26%; }
 .tile:active { transform: translateY(4px) scale(.97); }
-@media (prefers-reduced-motion: reduce) { .build button:active, .build-start:active { transform: none; } }
 .tile:disabled { opacity: 0; cursor: default; }
 
 /* Join the letters during the pause before the read-back. */
@@ -136,7 +139,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .number.small { --size: 104px; --lip: 9px; --shine: 11px; border-width: 6px; }
 
 /* Which has more? Each side is one large button. */
-.side { --size: min(190px, calc((50cqw - 70px) / var(--across) - 12px), calc((100cqh - 210px) / var(--down) - 12px)); flex: 1; height: 94%; margin: 0 9px; padding: 14px; border-radius: 52px; border: 8px solid transparent; background: #fffdf773; display: grid; grid-template-rows: minmax(0, 1fr) 116px; place-items: center; transition: background .15s ease-out; }
+.side { --size: min(190px, calc((50cqw - 70px) / var(--across) - 12px), calc((100cqh - 210px) / var(--down) - 12px)); flex: 1; height: 94%; margin: 0 9px; padding: 14px; border-radius: 52px; border: 8px solid #221c3580; background: #fffdf773; display: grid; grid-template-rows: minmax(0, 1fr) 116px; place-items: center; transition: background .15s ease-out; }
 .side:focus-visible { border-radius: 52px; }
 .side.right { border-color: var(--ink); background: var(--yellow); }
 .side.right .number { background: var(--page); }
@@ -173,7 +176,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .bar { display: block; width: var(--length); height: min(150px, 24cqh); border: 8px solid var(--ink); border-radius: 26px 75px 75px 26px; background: var(--color); box-shadow: inset 0 -18px #221c3533; transition: transform .15s ease-out; }
 .bar:active { transform: scale(.98); }
 .bar:focus-visible { border-radius: 26px 75px 75px 26px; }
-.bar.right { box-shadow: inset 0 -18px #221c3533, 0 0 0 12px var(--page); }
+.bar.right { box-shadow: inset 0 -18px #221c3533, 0 0 0 12px var(--page), 0 0 0 18px var(--ink); }
 
 /* The page of math activities, and small pieces of them on its buttons */
 .prize { display: grid; place-items: center; }
@@ -216,4 +219,4 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 @media (orientation: portrait) and (max-width: 640px) { .starts { --size: min(38vw, 21vh); } } /* the switches need two rows */
 @media (orientation: portrait) { .card { grid-template: minmax(0, 40fr) minmax(0, 60fr) / minmax(0, 1fr); } }
 @media (max-width: 700px), (max-height: 600px) { .round { width: 64px; height: 64px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .glow, .cloud { animation: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } button:active, .friend:active + .start { transform: none !important; } .glow, .cloud { animation: none; } }

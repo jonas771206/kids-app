@@ -41,7 +41,7 @@ const settling = () => performance.now() - opened < SETTLE;
 const turn = act => (...args) => { opened = performance.now(); act(...args); };
 addEventListener('click', e => {
   const touched = e.detail > 0; // a keyboard does not tap twice
-  if (touched && settling() && e.target.closest('button:not(.letter, .picture)')) e.stopPropagation();
+  if (touched && settling() && e.target.closest('button:not(.letter, .picture), .friend')) e.stopPropagation();
 }, { capture: true });
 
 function close() {

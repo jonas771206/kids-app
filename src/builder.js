@@ -27,13 +27,15 @@ export function openBuilder(root, { word, position, total, pictures, ground, spe
     : tappable({ class: 'round glossy', 'aria-label': 'Hear the word' }, [icon('sound')], () => rules.hear(), touch);
   const next = el('button', { class: 'round glossy next', 'aria-label': 'Next word', onclick: onNext }, icon('next'));
 
+  const tray = el('div', { class: 'tiles' }, ...loose);
+
   const page = el('section', { class: `card build ${showPicture ? '' : 'plain'}`, style: `--ground:${ground}; --letters:${word.parts.length}`, 'data-build': word.word },
     showPicture ? again : null,
     el('div', { class: 'page' },
       el('div', { class: 'top' },
         el('button', { class: 'round glossy', 'aria-label': 'Home', onclick: onHome }, icon('home')),
         showPicture ? null : again),
-      el('div', { class: 'bench' }, el('div', { class: 'places', role: 'status' }, ...places), el('div', { class: 'tiles' }, ...loose)),
+      el('div', { class: 'bench' }, el('div', { class: 'places', role: 'status' }, ...places), tray),
       el('nav', {},
         el('button', { class: 'round glossy', 'aria-label': 'Word before', disabled: position === 0, onclick: onBack }, icon('back')),
         el('div', { class: 'place', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => el('i', { class: i === position ? 'here' : null }))),
@@ -73,8 +75,10 @@ export function openBuilder(root, { word, position, total, pictures, ground, spe
       letter.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: 'none' }], { duration: MOVE, easing: 'ease-out' });
     },
     glow(at) {
-      for (const node of page.querySelectorAll('.glow')) node.classList.remove('glow');
-      (at === 'next' ? next : places[at])?.classList.add('glow');
+      // The glow is on what to touch: all the loose letters together, so that it does not give the answer away.
+      places.forEach((place, i) => place.classList.toggle('to-fill', i === at));
+      tray.classList.toggle('glow', at !== null && at !== 'next');
+      next.classList.toggle('glow', at === 'next');
     },
   });
   return { screen, rules };

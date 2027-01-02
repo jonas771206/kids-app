@@ -5,7 +5,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 ## Start page (`src/home.js`)
 
 - Three large buttons: "abc" starts six words to read, the letter tiles start six words to build, and "123" opens the math page. Words and puzzles are picked by chance. No word comes back before every other word has had its turn (`src/deck.js`). The things, totals and sums in math follow the same rule, but their lists are so short that a few return in the next round.
-- A friend stands on each button, and two clouds drift. They are only decoration: touching them does nothing.
+- A friend stands on each button, and touching it does the same as the button. Two clouds drift; they are only decoration.
 - Words have three letters. A switch, off at first, adds the 4-letter ones, and is remembered.
 - A switch hides or shows pictures, and is remembered.
 - A line for the adult says whether the app is saved for use without internet.
@@ -15,6 +15,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 ## Word card (`src/card.js`, `src/practice.js`, `src/slide.js`)
 
 - Each letter says its sound when tapped. The arrow stays locked until all have been tapped, in any order.
+- The path of the arrow is pale while locked, and dark once it can be used (`see.spec.mjs`).
 - Sliding says each letter, then the joined part where the finger rests, then the whole word at the end.
 - A glow and a voice show the next step. The spoken instructions are for the first word only. After 8 quiet seconds the step is repeated once.
 - The picture shows from the start, and says the word only once it is built.
@@ -23,7 +24,7 @@ What a child or parent can do on each screen, which test covers it, and what usu
 
 ## Building a word (`src/builder.js`, rules in `src/building.js`)
 
-- "Build the word" and then the word is said on every page, and once more after 8 quiet seconds. The place to fill glows.
+- "Build the word" and then the word is said on every page, and once more after 8 quiet seconds. The loose letters glow together, and the place to fill has a red rim.
 - The loose letters are those of the word, never in the right order. A tap says the letter. The next letter moves into its place at the tap; any other stays, and the word is said again.
 - A tap does nothing while something is being said. After the last letter, every sound and then the word is said, and "next" glows.
 - The picture says the word again, whenever nothing else is being said. Without a picture, a round button does.
