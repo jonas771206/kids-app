@@ -18,6 +18,7 @@ async function open(page, site, { settings = {} } = {}) {
 }
 // A tap does nothing while something is being said, so this taps until it counts.
 const put = (page, letter, at) => expect(async () => {
+  if (await places(page).nth(at).textContent() === letter) return; // a slow machine showed the last tap late
   await tile(page, letter).click({ timeout: 200 });
   await expect(places(page).nth(at)).toHaveText(letter, { timeout: 50 });
 }).toPass({ intervals: [100] });
@@ -26,10 +27,14 @@ const next = async page => { await heard(page); await press(page, 'Next word'); 
 test('says the task and the word, and the letters put in order build it', async ({ page, site }) => {
   await open(page, site);
   await expect(page.locator('.tile')).toHaveText(['e', 'd', 'r']);
-  await expect(glowing(page)).toHaveCount(1);
-  await expect(places(page).nth(0)).toHaveClass(/glow/);
-  await put(page, 'r', 0);
-  await expect(places(page).nth(1)).toHaveClass(/glow/);
+  // What glows is what can be touched: the loose letters. The place to fill is only marked.
+  for (const at of [0, 1]) {
+    await expect(glowing(page)).toHaveCount(1);
+    await expect(page.locator('.tiles')).toHaveClass(/glow/);
+    await expect(page.locator('.to-fill')).toHaveCount(1);
+    await expect(places(page).nth(at)).toHaveClass(/to-fill/);
+    if (!at) await put(page, 'r', 0);
+  }
   await put(page, 'e', 1);
   await put(page, 'd', 2);
   await expect(page.locator('button.glow')).toHaveAttribute('aria-label', 'Next word', { timeout: 10000 });

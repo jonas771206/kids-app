@@ -8,18 +8,18 @@ export const SAVING = {
   failed: 'Not saved yet. Connect to the internet and open again.',
 };
 
-const picture = (name, file) => el('img', { class: name, src: `./${file}`, alt: '', draggable: 'false' });
+const picture = (name, file, onclick = () => {}) => el('img', { class: name, src: `./${file}`, alt: '', draggable: 'false', onclick });
 
 export function showHome(root, { settings, saving, onStart, onBuild, onMath, onSetting }) {
   root.replaceChildren(el('section', { class: 'home' },
     picture('cloud', 'scenes/cloud.webp'),
     picture('cloud right', 'scenes/cloud.webp'),
     el('div', { class: 'starts' },
-      el('div', {}, picture('friend', 'pictures/bug.webp'),
+      el('div', {}, picture('friend', 'pictures/bug.webp', onStart),
         el('button', { class: 'start glossy', 'aria-label': 'Start', onclick: onStart }, 'abc')),
-      el('div', {}, picture('friend', 'pictures/cub.webp'),
+      el('div', {}, picture('friend', 'pictures/cub.webp', onBuild),
         el('button', { class: 'start glossy build-start', 'aria-label': 'Build words', onclick: onBuild }, el('span', {}, 'a'), el('span', {}, 'b'), el('span'))),
-      onMath && el('div', {}, picture('friend', 'pictures/pig.webp'),
+      onMath && el('div', {}, picture('friend', 'pictures/pig.webp', onMath),
         el('button', { class: 'start glossy count', 'aria-label': 'Math', onclick: onMath }, '123'))),
     el('div', { class: 'settings' },
       el('p', { class: 'saving', role: 'status' }, SAVING[saving]),

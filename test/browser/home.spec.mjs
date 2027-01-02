@@ -43,6 +43,16 @@ test('the friends and clouds never cover a button', async ({ page, site }) => {
   }
 });
 
+test('a touch on a friend does the same as its button', async ({ page, site }) => {
+  for (const [i, opened] of ['.word', '.build', '.menu'].entries()) {
+    await page.goto(site);
+    await expectPictures(page);
+    const { x, y, width, height } = await page.locator('.friend').nth(i).boundingBox();
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+    await expect(page.locator(opened)).toBeVisible();
+  }
+});
+
 // Goes through a round and returns its words.
 async function round(page) {
   const words = [];
