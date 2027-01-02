@@ -56,7 +56,7 @@ test('a touch on a friend does the same as its button', async ({ page, site }) =
 test('just after the first page opens, a second tap does nothing, also on a friend', async ({ page, site }) => {
   await page.goto(site);
   await press(page, 'Start');
-  await expectPictures(page);
+  await expect(page.locator('.word')).toBeVisible();
   // Inside the page, so that a slow machine cannot be late.
   const opened = await page.evaluate(() => {
     const tap = node => node.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
