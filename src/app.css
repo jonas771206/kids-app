@@ -91,7 +91,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 /* Keep the yellow tiles on cream, even when the page itself is yellow. */
 .build.plain .bench { padding: 42px; border-radius: 74px; background: var(--page); --size: min(170px, calc((100cqw - 84px) / var(--letters) - 16px), calc((100cqh - 320px) / 2)); }
 .place-for { background: #e5f4ff; border: 5px solid #7395bc; box-shadow: inset 0 9px #c8e4fa; }
-.place-for.to-fill { background: #fff3ce; border-color: var(--hot); box-shadow: inset 0 0 0 5px var(--hot); }
+.place-for.to-fill { background: #fff3ce; border: 10px solid var(--hot); box-shadow: none; }
 .place-for.full { border: none; background: none; box-shadow: none; }
 .place-for.said, .tile.said,
 .bench:has(.tile:disabled.said) .full:not(:has(+ .full)) { color: var(--hot); }
