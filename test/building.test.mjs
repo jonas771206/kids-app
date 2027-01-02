@@ -16,7 +16,7 @@ async function building(t, { letters = ['c', 'u', 'p'], tiles = ['u', 'p', 'c'],
   return { rules, log };
 }
 
-test('the first place glows while the question is said', async t => {
+test('the first place is marked while the question is said', async t => {
   const { log } = await building(t, { asked: false });
   assert.deepEqual(log, ['glow 0', 'ask']);
 });

@@ -84,8 +84,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .place i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; }
 .place .here { background: var(--hot); }
 
-/* Building a word: the places for its letters, and the loose letters below */
-.bench { --size: min(170px, calc(100cqw / var(--letters) - 16px), calc((100cqh - 252px) / 2)); place-self: center; display: grid; gap: 48px; }
+/* Building a word: the places for its letters, and the loose letters below. The glow around those needs 31px on each side, and .page gives 18. */
+.bench { --size: min(170px, calc((100cqw - 12px) / var(--letters) - 16px), calc((100cqh - 252px) / 2)); place-self: center; display: grid; gap: 48px; }
 .places, .tiles { display: flex; justify-content: center; gap: 16px; }
 .place-for, .tile { flex: none; width: var(--size); height: var(--size); display: grid; place-items: center; border-radius: 26%; font-size: calc(var(--size) * .68); line-height: 1; }
 /* Keep the yellow tiles on cream, even when the page itself is yellow. */
@@ -102,7 +102,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 .tile::after { z-index: -1; }
 .tile:focus-visible { border-radius: 26%; }
 .tile:active { transform: translateY(4px) scale(.97); }
-@media (prefers-reduced-motion: reduce) { .build button:active, .build-start:active, .friend:active + .build-start { transform: none; } }
 .tile:disabled { opacity: 0; cursor: default; }
 
 /* Join the letters during the pause before the read-back. */
@@ -220,4 +219,4 @@ svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; 
 @media (orientation: portrait) and (max-width: 640px) { .starts { --size: min(38vw, 21vh); } } /* the switches need two rows */
 @media (orientation: portrait) { .card { grid-template: minmax(0, 40fr) minmax(0, 60fr) / minmax(0, 1fr); } }
 @media (max-width: 700px), (max-height: 600px) { .round { width: 64px; height: 64px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .glow, .cloud { animation: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } button:active, .friend:active + .start { transform: none !important; } .glow, .cloud { animation: none; } }

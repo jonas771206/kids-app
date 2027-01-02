@@ -147,6 +147,9 @@ for (const pictures of [true, false]) test(`everything to touch is large, on scr
     await page.setViewportSize(at);
     const boxes = await Promise.all((await page.locator('.build button:not(.picture), .place-for').all()).map(b => b.boundingBox()));
     expect(boxes.length).toBe(pictures ? 11 : 12);
+    const tray = await page.locator('.tiles').boundingBox(); // its glow reaches 19 px further
+    const room = await page.locator(pictures ? '.page' : '.bench').boundingBox();
+    expect(tray.x - 19 >= room.x && tray.x + tray.width + 19 <= room.x + room.width, 'the glow fits').toBe(true);
     for (const [i, a] of boxes.entries()) {
       expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(60);
       expect(a.x >= 0 && a.y >= 0 && a.x + a.width <= at.width && a.y + a.height <= at.height).toBe(true);

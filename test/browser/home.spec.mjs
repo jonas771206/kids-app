@@ -53,6 +53,34 @@ test('a touch on a friend does the same as its button', async ({ page, site }) =
   }
 });
 
+test('just after the first page opens, a second tap does nothing, also on a friend', async ({ page, site }) => {
+  await page.goto(site);
+  await press(page, 'Start');
+  await expectPictures(page);
+  // Inside the page, so that a slow machine cannot be late.
+  const opened = await page.evaluate(() => {
+    const tap = node => node.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    document.querySelector('[aria-label=Home]').click();
+    return [...document.querySelectorAll('.friend, .start')].map(node => { tap(node); return !document.querySelector('.home'); });
+  });
+  expect(opened).toEqual(Array(6).fill(false));
+});
+
+test('with reduced motion, pressing a button does not move it', async ({ page, site }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(site);
+  for (const pressed of ['.friend', '.start']) for (const i of [0, 1, 2]) {
+    const button = page.locator('.start').nth(i);
+    const before = await button.boundingBox();
+    const { x, y, width, height } = await page.locator(pressed).nth(i).boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    expect(await button.boundingBox()).toEqual(before);
+    await page.mouse.move(1, 1); // let go elsewhere, so that nothing opens
+    await page.mouse.up();
+  }
+});
+
 // Goes through a round and returns its words.
 async function round(page) {
   const words = [];

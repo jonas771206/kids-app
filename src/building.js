@@ -3,7 +3,7 @@
 //
 // letters are those of the word, in order. tiles are the same letters, mixed.
 // ask(), sayLetter(tile), sayWord() and sayWhole() return a promise that ends when it has been said: false if it was cut off.
-// place(tile, at) puts a letter into the word. glow(at) marks the place to fill, or 'next', or nothing (null).
+// place(tile, at) puts a letter into the word. glow(at) marks the place to fill and lights up the loose letters, or lights up 'next', or nothing (null).
 import { QUIET } from './counting.js';
 import { shuffled } from './deck.js';
 
